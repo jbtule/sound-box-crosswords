@@ -19,17 +19,18 @@ like "I like to play." ~"I like words. A lot."
 to "I go to school." ~"To the word castle!"
 we "We like to read."
 see "I see a bird." ~"I see you spelling!"
-and "Mom and I go to the store."
 # differs: a sight word here, learned by heart from a sentence (no picture or sounds)
 can "I can jump high." ~"Can do! Spelling crew!"
 is "The sky is blue."
 she "She can see the dog."
 put "Put on your shoes."
+he "He can run fast."
+has "She has a red ball."
 come "Come to my house." ~"Coming to spell with you!"
-me "Read a book to me."
 two "I have two hands." ~"Two thumbs up!"
 said "Mom said yes."
-this "This is my bike."
+me "Read a book to me."
+and "Mom and I go to the store."
 """
 
 # Phonics packs, in teaching order: two letters for one sound, then blends at the start,
@@ -41,10 +42,10 @@ note = "More everyday words to know by heart. Listen to the sentence, then spell
 words_in_text = true
 school = true
 words = """
+this "This is my bike."
 are "We are friends."
 big "An elephant is big." {b i g}
 for "This gift is for you."
-he "He can run fast."
 here "Come here, puppy!" ~"Here comes another word!"
 lit-tle (lit-tul) "A mouse is little."
 of "I want a cup of milk."
@@ -57,7 +58,6 @@ look "Look at the moon!" ~"Look! Another spelling word!"
 want "I want a snack, please." ~"Gimme, gimme more words!"
 you "I love you." ~"You did it!"
 one "I have one nose." ~"One down, more to go!"
-has "She has a red ball."
 have "I have two cats."
 """
 
