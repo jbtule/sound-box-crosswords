@@ -27,6 +27,7 @@ put "Put on your shoes."
 he "He can run fast."
 has "She has a red ball."
 come "Come to my house." ~"Coming to spell with you!"
+two "I have two hands." ~"Two thumbs up!"
 """
 
 # Phonics packs, in teaching order: two letters for one sound, then blends at the start,
@@ -40,7 +41,6 @@ school = true
 words = """
 and "Mom and I go to the store."
 me "Read a book to me."
-two "I have two hands." ~"Two thumbs up!"
 said "Mom said yes."
 this "This is my bike."
 are "We are friends."
