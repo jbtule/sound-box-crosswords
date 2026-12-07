@@ -27,10 +27,10 @@ put "Put on your shoes."
 he "He can run fast."
 has "She has a red ball."
 come "Come to my house." ~"Coming to spell with you!"
-two "I have two hands." ~"Two thumbs up!"
 said "Mom said yes."
-me "Read a book to me."
 and "Mom and I go to the store."
+lit-tle (lit-tul) "A mouse is little."
+play "Let's play a game." ~"Tag, you're it!"
 """
 
 # Phonics packs, in teaching order: two letters for one sound, then blends at the start,
@@ -42,18 +42,18 @@ note = "More everyday words to know by heart. Listen to the sentence, then spell
 words_in_text = true
 school = true
 words = """
+two "I have two hands." ~"Two thumbs up!"
+me "Read a book to me."
 this "This is my bike."
 are "We are friends."
 big "An elephant is big." {b i g}
 for "This gift is for you."
 here "Come here, puppy!" ~"Here comes another word!"
-lit-tle (lit-tul) "A mouse is little."
 of "I want a cup of milk."
 saw "I saw a rainbow."
 what "What is your name?" ~"What a word!"
 with "Come play with me."
 jump "Frogs can jump high."
-play "Let's play a game." ~"Tag, you're it!"
 look "Look at the moon!" ~"Look! Another spelling word!"
 want "I want a snack, please." ~"Gimme, gimme more words!"
 you "I love you." ~"You did it!"
