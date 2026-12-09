@@ -36,22 +36,26 @@ export function parseList(text) {
     if (q) { quip = q[1].trim(); rest = rest.replace(q[0], " "); }
     var quote = rest.match(/"([^"]*)"/);
     if (quote) { sentence = quote[1].trim(); rest = rest.replace(quote[0], " "); }
+    // /lɪv/: how to say the word itself, in IPA, for a word with two pronunciations.
+    var ipa = "", ip = rest.match(/(?:^|\s)\/([^\/]+)\//);
+    if (ip) { ipa = ip[1].trim(); rest = rest.replace(ip[0], " "); }
     var hint = rest.match(/\(([^)]*)\)/);
     if (hint) {
       rest = rest.replace(hint[0], " ");
       say = hint[1].split("-").map(function (s) { return s.trim(); });
       if (say.length !== syll.split("-").length || say.some(function (s) { return !s; })) say = null;
     }
-    out.push({ syll: syll, w: w, pic: rest.trim().split(/\s+/)[0] || "", say: say, sentence: sentence, sounds: sounds, quip: quip });
+    out.push({ syll: syll, w: w, pic: rest.trim().split(/\s+/)[0] || "", say: say, sentence: sentence, sounds: sounds, quip: quip, ipa: ipa });
   });
   return out;
 }
 
 // The recordings one word needs, in play order: the word, each Break it down syllable
 // (its how-it-sounds hint when there is one), the context sentence, and its quip. Used by
-// scripts/audio/build.mjs to make them and by listen/ to check them.
+// scripts/audio/build.mjs to make them and by listen/ to check them. A word's /IPA/ says how
+// to say the word itself (`ipa`); its clip keeps its name, w:live.
 export function clipsFor(e) {
-  var out = [{ kind: "w", text: e.w }];
+  var out = [e.ipa ? { kind: "w", text: e.w, ipa: e.ipa } : { kind: "w", text: e.w }];
   var syll = e.syll.split("-");
   if (syll.length > 1) (e.say || syll).forEach(function (s, i) { out.push({ kind: "s", text: s, part: syll[i] }); });
   if (e.sentence) out.push({ kind: "t", text: e.sentence });

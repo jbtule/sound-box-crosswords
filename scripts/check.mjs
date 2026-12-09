@@ -276,6 +276,9 @@ const SOUND_WORDS = /^(achoo|ah-?choo|bock|moo|oink|woof|meow|roar|boom|zap|whoo
 // {its sounds} for Sound it out, and ~"a quip".
 const LINE = /^([a-z][a-z']*(?:-[a-z']+)*)(?: +([^\s("{~]\S*))?(?: +\(([^)]*)\))?(?: +"([^"]+)")?(?: +\{([^}]*)\})?(?: +~"([^"]+)")?$/;
 const { parseSounds } = await import("../js/phonics.js");
+// The symbols a /pronunciation/ may use: US English IPA, with stress marks and syllable dots
+// (scripts/audio/kokoro_core.py from_ipa turns them into the voice's own alphabet).
+const IPA = /^[pbtdkɡgfvθðszʃʒhmnŋlɹrjwiɪeɛæɑɒɔoʊuʌəɚɝaɜɾʔːˈˌ.]+$/u;
 // Every entry of every word, to compare across lists below: { id, differs, fields }.
 const entries = {};
 for (const { id, text, custom, sio } of lists) {
@@ -295,11 +298,15 @@ for (const { id, text, custom, sio } of lists) {
       }
       continue;
     }
-    const m = line.match(LINE);
+    // /lɪv/ after the picture: how to say the word itself, in US IPA (a dictionary's spelling).
+    const ip = line.match(/^(\S+(?: +[^\s("{~/]\S*)?) +\/([^/]+)\/(?= |$)/);
+    const ipa = ip ? ip[2] : "";
+    const m = (ip ? line.replace(" /" + ipa + "/", "") : line).match(LINE);
     if (!m) { errors.push(`${id}: "${line}" should look like "syl-la-bles 🙂"`); differs = null; continue; }
     const w = m[1].replace(/-/g, "");
+    if (ipa && (!IPA.test(ipa) || !/[iɪeɛæɑɒɔoʊuʌəɚɝaɜ]/u.test(ipa))) errors.push(`${id}: "${w}" pronunciation /${ipa}/ should be US IPA, like /lɪv/ or /ˈprɛzənt/`);
     // Sounds only matter in editions with Sound it out; elsewhere they're never compared.
-    (entries[w] ??= []).push({ id, differs, fields: [m[1], m[2] ?? "", m[3] ?? "", m[4] ?? "", sio ? m[5] ?? "" : null, m[6] ?? ""] });
+    (entries[w] ??= []).push({ id, differs, fields: [m[1], m[2] ?? "", m[3] ?? "", m[4] ?? "", sio ? m[5] ?? "" : null, m[6] ?? "", ipa] });
     // A quip: a few words (5 at most), said after the word now and then. Sound words
     // ("Achoo!") don't count: they're over in a moment.
     if (m[6] != null && m[6].trim().split(/\s+/).filter((x) => !SOUND_WORDS.test(x)).length > 5) errors.push(`${id}: "${w}" quip is more than 5 words: "${m[6]}"`);

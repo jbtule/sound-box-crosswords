@@ -77,7 +77,7 @@ export const SOUND_RECIPE_FOR = { i: "core70-kid-slow" };
 export const BLEND_RECIPE = "hold220-xf30";
 export const BLEND_STOP_RECIPE = "hold220-gap90";
 const recipeOf = (name) => SOUND_RECIPE_FOR[name] ?? SOUND_RECIPE;
-export const SOUND_INPUTS = "85ab609680c9";
+export const SOUND_INPUTS = "e70e395ac470";
 export const SOUND_FILES = ["sounds/picks.json", "sounds/lab.py", "kokoro_core.py"];
 export function soundInputs() {
   return createHash("sha256")
@@ -85,7 +85,7 @@ export function soundInputs() {
     .digest("hex").slice(0, 12);
 }
 
-export function keyFor(kind, text) {
+export function keyFor(kind, text, ipa) {
   if (kind === "f" && text.includes("+")) {
     const [a, b] = text.split("+");
     return createHash("sha256").update(JSON.stringify([MODEL, VOICE, ENCODING, "blend", STOPS.includes(b) ? BLEND_STOP_RECIPE : BLEND_RECIPE, recipeOf(a), recipeOf(b), text])).digest("hex").slice(0, 20);
@@ -95,6 +95,7 @@ export function keyFor(kind, text) {
   const method = methodOf(kind, text);
   if (method === "cut") parts.push(CUT); // "text" clips keep their original keys
   if (LIVELY[method]) parts.push(LIVELY[method]);
+  if (ipa) parts.push("ipa:" + ipa); // said as written (/lɪv/), so its own clip
   const id = JSON.stringify([...parts, text]);
   return createHash("sha256").update(id).digest("hex").slice(0, 20);
 }
@@ -110,13 +111,13 @@ export function planClips() {
     lists.push(...Object.values(packs).map((p) => p.list), starter);
   }
   const clips = new Map();
-  const add = (kind, text) => {
+  const add = (kind, text, ipa) => {
     const id = kind + ":" + text;
-    if (!clips.has(id)) clips.set(id, { id, key: keyFor(kind, text), kind, text, speed: speedOf(kind, text), voice: voiceOf(kind), method: methodOf(kind, text) });
+    if (!clips.has(id)) clips.set(id, { id, key: keyFor(kind, text, ipa), kind, text, ...(ipa ? { ipa } : {}), speed: speedOf(kind, text), voice: voiceOf(kind), method: methodOf(kind, text) });
   };
   for (const list of lists) {
     for (const e of parseList(list)) {
-      for (const c of clipsFor(e)) add(c.kind, c.text);
+      for (const c of clipsFor(e)) add(c.kind, c.text, c.ipa);
       // Each blend in a word with its sounds listed (Sound it out).
       if (e.sounds) blendsIn(e.sounds.map((s) => s.sound)).forEach((b) => add("f", b.name));
     }

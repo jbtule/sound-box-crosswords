@@ -30,6 +30,10 @@
 #   {sounds}  optional, last on the line: the word's sounds for Sound it out (editions with
 #               sound_it_out), letters grouped by sound: cat 🐈 {c a t}, ship 🚢 {sh i p},
 #               city {c=s i t y=ee}. See js/phonics.js. Leave it off sight words.
+#   /lɪv/     optional, right after the picture: how to say the word itself, in US IPA as a
+#               dictionary prints it (/lɪv/, /ˈprɛzənt/). Only for a word the recording says
+#               the wrong way, usually one with two pronunciations: live /lɪv/ "We live
+#               here." Break it down still uses the sounds hint. The check knows the symbols.
 #   # differs: <why>   a word in more than one list (another pack or grade) is said and
 #               shown the same way everywhere (same syllables, picture, hint, sentence and
 #               sounds), so one recording and one listen mark cover it; the check compares
@@ -78,7 +82,7 @@ en-joy (in-joy) "I enjoy reading books before bed." ~"Enjoying every letter!"
 what "What is your name?" ~"What a word!"
 when "When will the bus get here?" ~"When's the next word?"
 which "Which shirt do you want to wear?" ~"Not the spooky kind."
-how "How do you make a paper boat?"
+how "How do you make a paper boat?" ~"How about another word?"
 write "I write my name on my paper."
 """
 
@@ -136,7 +140,7 @@ their "The kids hung their coats on the hooks."
 a-round (uh-round) "We walked all the way around the lake."
 they "They are coming over after school."
 would "Would you like to play a game?"
-al-ways (all-ways) "I always brush my teeth before bed."
+al-ways (all-ways) "I always brush my teeth before bed." ~"Always. Be. Spelling."
 """
 
 [[pack]]

@@ -258,7 +258,10 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   check flags short parts and common abbreviations. The recording voice has misreads of its
   own (`ick` → "Ike"): when one is reported, `scripts/audio/hints.sh` shows how it will say
   each hint part beside the whole word, to find a spelling that works. Fix what's reported
-  in the listen check, not guesses. Last, an optional `"context sentence"`
+  in the listen check, not guesses. A word the recording says the wrong way (one with two
+  pronunciations, like live) can say how, in US IPA, right after the picture: `live /lɪv/`.
+  Only its whole-word clip changes (`ipa` in `clipsFor`; `from_ipa` in `kokoro_core.py` turns
+  it into Kokoro's alphabet, moving stress marks to the vowel). Last, an optional `"context sentence"`
   that uses the word: *Hear it*, the picture, and auto-speak then say word, sentence, word
   (spelling-test style; `sayWord` in `app.js`). **Required for pack words with no emoji**,
   and it tells homophones apart (their/there). Also shown under the clue with the word as a blank of small boxes, one per letter like the grid (`blankSentence` in

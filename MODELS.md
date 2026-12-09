@@ -11,7 +11,7 @@ isn't there (Custom words, no connection) it uses the device's own built-in voic
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | The text-to-speech model, v1.0, voice `af_heart` | Apache 2.0 |
 | [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) | Runs the model, and provides the ONNX weights and voices file used here | MIT |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime), [onnx](https://github.com/onnx/onnx) | Run the model; read its per-sound timings and pitch | MIT, Apache 2.0 |
-| [espeak-ng](https://github.com/espeak-ng/espeak-ng) (through [phonemizer-fork](https://pypi.org/project/phonemizer-fork/) and [espeakng-loader](https://github.com/thewh1teagle/espeakng-loader)) | Turns text into the speech sounds Kokoro reads | GPL-3.0 (espeakng-loader: MIT) |
+| [espeak-ng](https://github.com/espeak-ng/espeak-ng) (through [phonemizer-fork](https://pypi.org/project/phonemizer-fork/) and [espeakng-loader](https://github.com/thewh1teagle/espeakng-loader)) | Turns text into the speech sounds Kokoro reads (a word given in IPA, like live /lɪv/, skips it) | GPL-3.0 (espeakng-loader: MIT) |
 | [lameenc](https://pypi.org/project/lameenc/) | Encodes the clips as MP3 | LGPL-3.0 or later |
 
 These run only in the deploy's build step (`scripts/audio/`, hash-pinned in
