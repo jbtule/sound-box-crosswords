@@ -54,8 +54,8 @@ name = "Vowel teams"
 note = "Two vowels team up to make one sound. Each still gets its own box."
 words = """
 tree 🌳 ~"I'm rooting for you!"
-sheep 🐑
-bee 🐝
+sheep 🐑 ~"Baaa-rilliant!"
+bee 🐝 ~"Spelling bee champion!"
 wheel 🛞 ~"Wheelie good spelling!"
 seal 🦭
 leaf 🍃
@@ -68,10 +68,10 @@ broom 🧹
 rain 🌧️
 snail 🐌
 boat ⛵
-goat 🐐
+goat 🐐 ~"Greatest speller of all time!"
 soap 🧼
-pie 🥧
-tie 👔
+pie 🥧 ~"Save me a slice!"
+tie 👔 ~"Dressed up for spelling!"
 """
 
 [[pack]]
