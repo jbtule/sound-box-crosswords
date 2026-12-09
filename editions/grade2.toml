@@ -1,0 +1,174 @@
+# 2nd grade edition: word packs in the same format as packs.toml (see the notes at the top
+# of that file). The phonics packs follow the 2nd grade reading foundations in the Missouri
+# Learning Standards: long and short vowels, vowel teams, ou/ow/oi/oy, prefixes and
+# suffixes, contractions, and plurals. School lists go first, newest at the top.
+#
+# Run `npm run check` after editing.
+
+[[pack]]
+id = "g2-2026-dec07"
+name = "Week of Dec 7"
+note = "2nd grade 2026 school words. A sound wave means listen, then spell."
+school = true
+words = """
+al-ways (all-ways) "I always brush my teeth before bed."
+an-y (enn-nee) "Do you have any snacks left?"
+blue "The sky is blue today."
+buy "We buy apples at the store."
+ci-ty 🏙️ (sit-tee) "We took a train into the city."
+draw "I like to draw horses."
+four "A dog has four legs."
+great "We had a great time at the zoo."
+how "How do you make a paper boat?"
+live "We live in a yellow house."
+"""
+
+[[pack]]
+id = "g2-short-long"
+name = "Short or long"
+note = "A silent e at the end makes the vowel say its name. Listen for which one."
+words = """
+kit "We used a kit to build a model car."
+kite 🪁 "We flew a kite at the beach."
+hop "Bunnies hop in the grass."
+hope "I hope it snows tomorrow."
+tap "Tap the drum with a stick."
+tape "Fix the rip with some tape."
+pin "Use a pin to hold the paper up."
+pine "A pine tree stays green all winter."
+cub "The bear cub played with its mom."
+cube "Drop an ice cube in my cup."
+not "I am not sleepy yet."
+note "Write a note to your friend."
+man "The man waved from his truck."
+mane "The lion shook its mane."
+glob "A glob of glue dripped on the desk."
+globe "Find our country on the globe."
+slid "The puck slid across the ice."
+slide 🛝 "We went down the slide at recess."
+"""
+
+[[pack]]
+id = "g2-vowel-teams"
+name = "Vowel teams"
+note = "Two vowels team up to make one sound. Each still gets its own box."
+words = """
+tree 🌳 ~"I'm rooting for you!"
+sheep 🐑
+bee 🐝
+wheel 🛞 ~"Wheelie good spelling!"
+seal 🦭
+leaf 🍃
+peach 🍑
+beach 🏖️ ~"Sunscreen, then spelling!"
+moon 🌙
+spoon 🥄
+boot 👢
+broom 🧹
+rain 🌧️
+snail 🐌
+boat ⛵
+goat 🐐
+soap 🧼
+pie 🥧
+tie 👔
+"""
+
+[[pack]]
+id = "g2-ow-oy"
+name = "Ow and oy"
+note = "ou and ow can say ow. oi and oy say oy."
+words = """
+cloud ☁️
+house 🏠
+mouse 🐭
+couch 🛋️
+mouth 👄
+cow 🐄
+owl 🦉
+crown 👑
+clown 🤡
+coin 🪙
+boy 👦
+soil "Plant the seeds in soft soil."
+noise "The fire truck made a loud noise."
+toy "A toy car rolled under the bed."
+"""
+
+[[pack]]
+id = "g2-word-parts"
+name = "Word parts"
+note = "A part at the start or the end changes the word: un-, dis-, -ly, -less."
+words = """
+un-lock (un-lock) "Use the key to unlock the door."
+un-tie (un-tie) "Can you untie this knot?"
+un-zip (un-zip) "Unzip your coat when you come inside."
+un-hap-py (un-hap-pee) "The puppy looked unhappy in the rain."
+dis-like (diss-like) "I dislike soggy cereal."
+dis-a-gree (diss-uh-gree) "We disagree about the best color."
+dis-ap-pear (diss-uh-peer) "Watch the magician make the coin disappear."
+quick-ly (quick-lee) "We ate lunch quickly so we could play."
+slow-ly (slow-lee) "The turtle crawled slowly across the road."
+soft-ly (soft-lee) "Please talk softly in the library."
+safe-ly (safe-lee) "The plane landed safely."
+help-less (help-less) "A baby bird is helpless without its mom."
+fear-less (fear-less) "The fearless firefighter ran into the smoke."
+spot-less (spot-less) "After we cleaned, the kitchen was spotless."
+care-less (care-less) "I made a careless mistake on my test."
+end-less (end-less) "The long car ride felt endless."
+"""
+
+[[pack]]
+id = "g2-contractions"
+name = "Contractions"
+note = "Two words squeeze into one, and the apostrophe gets a box too."
+words = """
+don't "Please don't forget your lunch." ~"Okay, I won't."
+can't "I can't reach the top shelf."
+won't "The old car won't start."
+it's "Grab your coat, because it's cold outside."
+we're "Hurry, we're late for the bus!"
+they're "The kids are home, and they're hungry."
+you're "Thanks, you're a good friend."
+let's "Let's go to the park."
+he's "My brother says he's too tired to play."
+she's "My sister says she's ready to go."
+that's "Wow, that's a tall tower!"
+what's "What's for dinner tonight?"
+we'll "Wait here and we'll be right back."
+"""
+
+[[pack]]
+id = "g2-plurals"
+name = "More than one"
+note = "Add -es after s, ss, sh, ch or x. Some words change instead."
+words = """
+box-es (box-izz) "We packed our toys in boxes."
+fox-es (fox-izz) "Two foxes ran across the field."
+dish-es (dish-izz) "I helped wash the dishes."
+bus-es (bus-izz) "Yellow buses lined up after school."
+bench-es (bench-izz) "We sat on the benches at the park."
+glass-es (glass-izz) "Fill the glasses with water."
+wish-es (wish-izz) "Make three wishes and blow out the candles."
+lunch-es (lunch-izz) "We ate our lunches on the grass."
+men "Two men carried the heavy couch."
+wom-en (wim-in) "The women cheered at the game."
+chil-dren (chill-drin) "The children ran out to recess."
+mice "The cat chased the mice into the barn."
+feet "My feet are cold without socks."
+teeth "Brush your teeth before bed."
+geese "The geese flew south for the winter."
+"""
+
+# The Custom pack's starter list (Custom is switched off for now; see app.js CUSTOM_ALLOWED).
+[custom]
+words = """
+ex-plore 🧭 (ex-plore) ~"Onward!"
+store 🏪
+more ➕ ~"Yay! More spelling words!"
+snore 😴
+be-fore ⏮️ (bee-fore)
+shore 🏖️
+chore 🧹
+score 🏆
+"""

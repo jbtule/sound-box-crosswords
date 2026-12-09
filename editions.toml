@@ -25,6 +25,12 @@ keyboard = "abc"
 sound_it_out = true
 
 [[edition]]
+id = "grade2-2026"
+name = "2nd grade"
+short = "2nd grade"
+file = "editions/grade2.toml"
+
+[[edition]]
 id = "g3"
 name = "3rd grade"
 short = "3rd grade"
