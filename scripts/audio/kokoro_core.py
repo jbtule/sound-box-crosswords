@@ -77,7 +77,32 @@ def phonemes(text):
     global _espeak
     if _espeak is None:  # after Kokoro(), which points phonemizer at its bundled espeak-ng
         _espeak = phonemizer.backend.EspeakBackend(language="en-us", preserve_punctuation=True, with_stress=True, tie="^")
-    ps = _espeak.phonemize([text])[0].strip()
+    return to_misaki(_espeak.phonemize([text])[0].strip())
+
+
+# Standard IPA, as a dictionary prints it (/lɪv/, /ˈprɛzənt/), in espeak's spelling of it:
+# diphthongs and affricates tied with ^, er as ɜːɹ. Then to_misaki, like espeak's own.
+IPA2E = [('aɪ', 'a^ɪ'), ('aʊ', 'a^ʊ'), ('eɪ', 'e^ɪ'), ('oʊ', 'o^ʊ'), ('ɔɪ', 'ɔ^ɪ'), ('dʒ', 'd^ʒ'), ('tʃ', 't^ʃ'),
+         ('ɝ', 'ɜːɹ'), ('g', 'ɡ'), ('.', ''), ('/', '')]
+
+
+MISAKI_VOWELS = "aeiouæɑɒɔəɛɪʊʌɜIAWOYᵊ"
+
+
+def from_ipa(ipa):
+    ps = ipa.strip()
+    for o, n in IPA2E:
+        ps = ps.replace(o, n)
+    ps = to_misaki(ps)
+    # Dictionaries mark stress before the syllable (ˈlɪv); espeak and misaki before its vowel
+    # (lˈɪv). A word with no mark (one syllable: /lɪv/) gets one on its first vowel, as espeak does.
+    ps = re.sub(r"([ˈˌ])([^" + MISAKI_VOWELS + r"ˈˌ]+)", r"\2\1", ps)
+    if "ˈ" not in ps and "ˌ" not in ps:
+        ps = re.sub(r"([" + MISAKI_VOWELS + r"])", r"ˈ\1", ps, count=1)
+    return ps
+
+
+def to_misaki(ps):
     for o, n in E2M:
         ps = ps.replace(o, n)
     ps = re.sub(r'(\S)̩', r'ᵊ\1', ps).replace(chr(809), '')

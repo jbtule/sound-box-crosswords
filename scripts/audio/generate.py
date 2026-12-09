@@ -59,7 +59,9 @@ def main():
         elif item.get("method") == "sound":
             audio, sr = sound(item["text"]), SR  # trimmed and leveled already
         elif item.get("method") == "cut":
-            audio, sr = trim(cut(item["text"], item["voice"], item["speed"]), SR), SR
+            # A word's /IPA/ says how to say it (live /lɪv/); otherwise espeak reads the spelling.
+            ps = core.from_ipa(item["ipa"]) if item.get("ipa") else phonemes(item["text"])
+            audio, sr = trim(cut_phonemes(ps, item["voice"], item["speed"]), SR), SR
         elif item.get("method") in ("lift", "excited"):
             audio, sr = getattr(lively, item["method"])(item["text"], item["voice"], item["speed"]), SR
         else:
