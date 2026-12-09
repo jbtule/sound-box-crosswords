@@ -80,13 +80,14 @@ name = "Ow and oy"
 note = "ou and ow can say ow. oi and oy say oy."
 words = """
 cloud ☁️
-house 🏠
+house 🏠 ~"Knock knock! Words inside!"
 mouse 🐭
-couch 🛋️
+couch 🛋️ ~"Comfy spelling spot!"
 mouth 👄
-cow 🐄
-owl 🦉
-crown 👑
+cow 🐄 ~"Mooo-velous!"
+owl 🦉 ~"Hoo hoo! Who spelled that?"
+# "liv" is spelled that way so the voice says "long liv", not "long lyve" (quips are only heard).
+crown 👑 ~"Long liv spelling!"
 clown 🤡
 coin 🪙
 boy 👦
