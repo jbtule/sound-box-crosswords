@@ -11,11 +11,11 @@ name = "Week of Dec 14"
 note = "2nd grade 2026 school words. A sound wave means listen, then spell."
 school = true
 words = """
-an-oth-er (uh-nuth-urr) "Can I have another cookie?"
-boy 👦
-could "I could hear the birds singing."
-ev-ery (evv-ree) "I brush my teeth every morning."
-far "The moon is very far away."
+an-oth-er (uh-nuth-urr) "Can I have another cookie?" ~"Another word, please!"
+boy 👦 ~"Oh boy, more words!"
+could "I could hear the birds singing." ~"Could I have more words?"
+ev-ery (evv-ree) "I brush my teeth every morning." ~"Every word, every day!"
+far "The moon is very far away." ~"Spelling will take you far!"
 from "I got a letter from Grandma."
 hurt "I hurt my knee when I fell."
 o-ver (oh-vur) "The cow jumped over the moon."
@@ -108,7 +108,7 @@ owl 🦉 ~"Hoo hoo! Who spelled that?"
 crown 👑 ~"Long liv spelling!"
 clown 🤡
 coin 🪙
-boy 👦
+boy 👦 ~"Oh boy, more words!"
 soil "Plant the seeds in soft soil."
 noise "The fire truck made a loud noise."
 toy "A toy car rolled under the bed."
