@@ -6,6 +6,24 @@
 # Run `npm run check` after editing.
 
 [[pack]]
+id = "g2-2026-dec14"
+name = "Week of Dec 14"
+note = "2nd grade 2026 school words. A sound wave means listen, then spell."
+school = true
+words = """
+an-oth-er (uh-nuth-urr) "Can I have another cookie?"
+boy 👦
+could "I could hear the birds singing."
+ev-ery (evv-ree) "I brush my teeth every morning."
+far "The moon is very far away."
+from "I got a letter from Grandma."
+hurt "I hurt my knee when I fell."
+o-ver (oh-vur) "The cow jumped over the moon."
+out "Let the dog go out to play."
+these "These shoes are too small for me."
+"""
+
+[[pack]]
 id = "g2-2026-dec07"
 name = "Week of Dec 7"
 note = "2nd grade 2026 school words. A sound wave means listen, then spell."
