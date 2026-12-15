@@ -149,6 +149,28 @@ plant 🪴 {p l a n t} ~"Water me with words!"
 skunk 🦨 {s k u n=ng k}
 """
 
+# Middle sounds (medial sounds, as the Missouri Learning Standards ask): words in near-twin
+# sets that differ only in the vowel, so the middle sound has to be heard, not guessed.
+[[pack]]
+id = "k-middle-sounds"
+name = "Middle sounds"
+note = "Only the middle sound changes. Listen closely to the middle!"
+words = """
+cap 🧢 {c a p}
+cup ☕ {c u p}
+pan 🍳 {p a n}
+pen 🖊️ {p e n}
+pin "Use a pin to hold the paper up." {p i n}
+hot 🥵 "The soup is too hot to eat." {h o t}
+hut 🛖 "We slept in a little hut." {h u t}
+net 🥅 "The ball went in the net." {n e t}
+nut 🥜 {n u t}
+leg 🦵 {l e g}
+log 🪵 {l o g}
+bag 👜 {b a g}
+bug 🐛 {b u g}
+"""
+
 # Hard mode (🥋, opens after any other pack is finished): compound words, two whole words in
 # one. Break it down splits them into their two words; no Sound it out (no sounds listed).
 [[pack]]
@@ -190,7 +212,7 @@ run "I like to run fast." {r u n}
 red "The apple is red." {r e d}
 big "An elephant is big." {b i g}
 top "The cat sat on top of the box." {t o p}
-hot "The soup is too hot." {h o t}
+hot 🥵 "The soup is too hot to eat." {h o t}
 sad "The puppy looks sad." {s a d}
 bad "The milk went bad." {b a d}
 dad "My dad reads me a story." {d a d}
