@@ -142,21 +142,47 @@ async function chooseEdition(eds) {
   var start = byId(params.get("start") || "");
   if (start) { who.set("edition", start.id); return start; }
   var before = ["progress", "log", "settings", "achievements"].some(function (k) { return who.get(k, null) != null; });
-  var original = eds.find(function (e) { return e.file === "packs.toml"; });
+  var original = eds.find(function (e) { return !e.base && e.file === "packs.toml"; }); // not its view, which shares the file
   if (before && original) { who.set("edition", original.id); return original; }
   if (eds.length === 1) return eds[0];
   gradeTapped = true; // that tap also lets sound play, so no Start button after it
-  var chosen = await new Promise(function (resolve) {
-    var box = $("#gradeChoices"); box.innerHTML = "";
-    eds.forEach(function (e) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "primary"; b.textContent = e.name;
-      b.addEventListener("click", function () { resolve(e); });
-      box.appendChild(b);
-    });
-    $("#gradeAsk").hidden = false;
-    box.firstChild.focus();
+  // Grade first, then class: one button per grade (an edition and its views, which save
+  // together), and only for a grade with a class edition, "Which class?" with the class's
+  // abbreviation or just the grade.
+  var grades = [];
+  eds.forEach(function (e) {
+    var g = grades.find(function (x) { return x.base === savesWith(e); });
+    if (g) g.eds.push(e); else grades.push({ base: savesWith(e), eds: [e] });
   });
+  var ask = function (title, help, options, back) {
+    return new Promise(function (resolve) {
+      var box = $("#gradeChoices"); box.innerHTML = "";
+      $("#gradeTitle").textContent = title; $("#gradeHelp").textContent = help;
+      options.forEach(function (o) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "primary"; b.textContent = o[0];
+        b.addEventListener("click", function () { resolve(o[1]); });
+        box.appendChild(b);
+      });
+      if (back) {
+        var bk = document.createElement("button");
+        bk.type = "button"; bk.className = "grade-back"; bk.textContent = "‹ Back";
+        bk.addEventListener("click", function () { resolve(null); });
+        box.appendChild(bk);
+      }
+      $("#gradeAsk").hidden = false;
+      box.firstChild.focus();
+    });
+  };
+  var GRADE_HELP = $("#gradeHelp").textContent, chosen = null;
+  while (!chosen) {
+    var g = await ask("Which grade?", GRADE_HELP, grades.map(function (x) { return [x.base.raw.name, x]; }));
+    if (g.eds.length === 1) { chosen = g.eds[0]; break; }
+    // Classes first, then the plain grade.
+    var opts = g.eds.filter(function (e) { return e.raw.class; }).map(function (e) { return [e.raw.class, e]; });
+    g.eds.filter(function (e) { return !e.raw.class; }).forEach(function (e) { opts.push(["Just " + e.raw.name, e]); });
+    chosen = await ask("Which class?", "A class adds its own school word lists. Not listed? Pick just the grade.", opts, true);
+  }
   $("#gradeAsk").hidden = true;
   who.set("edition", chosen.id);
   return chosen;

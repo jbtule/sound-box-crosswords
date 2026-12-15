@@ -190,6 +190,7 @@ html.standalone { touch-action: pan-x pan-y; }
 .award .primary { min-width: 140px; min-height: 48px; }
 .grade-choices { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 8px; }
 .grade-choices .primary { min-height: 48px; }
+.grade-choices .grade-back { align-self: center; min-height: 44px; padding: 0 16px; border: none; background: transparent; color: var(--muted); font: inherit; } /* "Which class?" back to "Which grade?" */
 .award-close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border: none; border-radius: 999px; background: transparent; color: var(--muted); font-size: 1.1rem; }
 .award-close:focus-visible { outline: 3px solid var(--accent); }
 .award { touch-action: pan-y; }
