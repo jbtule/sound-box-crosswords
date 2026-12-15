@@ -231,7 +231,7 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
 - **Editions** (`editions.toml`): one packs file per grade, e.g. Kindergarten
   (`editions/kindergarten.toml`), 2nd grade (`editions/grade2.toml`) and 3rd grade (`packs.toml`), each a class's edition with the plain grade as a view of it. Each has a `name` (the grade question and Settings), an optional `class` (an abbreviated class, e.g. SA/G 26-27, shown after the name only where the edition is picked) and a `short` (achievement cards, shared cards, the 🏆 sheet; up to 16 characters, unique except between an edition and its views). The first visit asks "Which
   grade?" (`pickEdition` in `app.js`; one button per grade, then, for a grade with a class edition, "Which class?": each `class`, or "Just <grade>", with Back), unless there's progress from before editions (then
-  `packs.toml`'s) or a `?edition=<id>` link; More → Edition (a dropdown above the tabs, since Settings and Stats are per edition) switches. A Home Screen
+  `packs.toml`'s) or a `?edition=<id>` link; More → Edition (a dropdown above the tabs, since Settings and Stats are per edition; grouped by grade, `renderGrades`) switches. A Home Screen
   app starts with empty storage, so the page's address (`?start=<id>`) and manifest
   (`editions/<id>.webmanifest`, written at deploy by `stamp.mjs` from `manifest.webmanifest`
   with that `start_url`) carry the grade in use (`homeScreenEdition` in `app.js`); `?start=` only
