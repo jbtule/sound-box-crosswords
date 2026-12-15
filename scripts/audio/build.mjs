@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { readPacks, readEditions, PACK_KINDS } from "../../js/words.js";
+import { readPacks, readEditions, savedGrades, PACK_KINDS } from "../../js/words.js";
 import { spokenLines } from "../../js/achievements.js";
 import { parseList, clipsFor } from "../../js/crossword.js";
 import { blendsIn, STOPS } from "../../js/phonics.js";
@@ -106,7 +106,7 @@ const isBlend = (c) => c.kind === "f" && c.text.includes("+");
 export function planClips() {
   // Every edition's packs file (editions.toml), each with its starter Custom list.
   const lists = [];
-  for (const ed of readEditions(readFileSync(join(root, "editions.toml"), "utf8"))) {
+  for (const ed of savedGrades(readEditions(readFileSync(join(root, "editions.toml"), "utf8")))) {
     const { packs, starter } = readPacks(readFileSync(join(root, ed.file), "utf8"));
     lists.push(...Object.values(packs).map((p) => p.list), starter);
   }
@@ -125,7 +125,7 @@ export function planClips() {
   PHRASES.forEach((p) => add("p", p));
   // What achievement cards say aloud: "New achievement!", titles and details, for every
   // edition's packs.
-  for (const ed of readEditions(readFileSync(join(root, "editions.toml"), "utf8"))) {
+  for (const ed of savedGrades(readEditions(readFileSync(join(root, "editions.toml"), "utf8")))) {
     const { packs } = readPacks(readFileSync(join(root, ed.file), "utf8"));
     spokenLines(Object.entries(packs).map(([id, p]) => ({ id, name: p.name }))).forEach((t) => add("p", t));
   }

@@ -118,7 +118,7 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
   for (const ed of editions) {
     const at = `editions.toml (${ed.id || "?"})`;
     if (!ed.raw || typeof ed.raw.short !== "string" || !ed.raw.short.trim()) errors.push(`${at}: needs short = "..."`);
-    for (const f of ["id", "name", "file"]) if (typeof ed[f] !== "string" || !ed[f].trim()) errors.push(`${at}: needs ${f} = "..."`);
+    for (const f of ["id", "name", ...(ed.base ? [] : ["file"])]) if (typeof ed[f] !== "string" || !ed[f].trim()) errors.push(`${at}: needs ${f} = "..."`);
     if (ed.id && !/^[a-z0-9-]+$/.test(ed.id)) errors.push(`${at}: id should be lowercase letters, digits and dashes`);
     // New ids are descriptive enough never to clash (grade2-2026-room12); the first two
     // were short and can't change.
@@ -130,7 +130,9 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
     if (ed.file && !existsSync(join(root, ed.file))) errors.push(`${at}: missing file ${ed.file}`);
     if (!["qwerty", "abc"].includes(ed.keyboard)) errors.push(`${at}: keyboard should be "qwerty" or "abc"`);
     if (ed.raw && ed.raw.sound_it_out !== undefined && typeof ed.raw.sound_it_out !== "boolean") errors.push(`${at}: sound_it_out should be true or false`);
-    if (ed.base && (ed.raw.keyboard !== undefined || ed.raw.sound_it_out !== undefined)) errors.push(`${at}: takes keyboard and sound_it_out from the edition it extends; leave them off`);
+    if (ed.base && ["file", "keyboard", "sound_it_out"].some((k) => ed.raw[k] !== undefined)) errors.push(`${at}: takes file, keyboard and sound_it_out from the edition it's a view of; leave them off`);
+    if (ed.base && ed.raw.school !== false) errors.push(`${at}: a view_of edition needs school = false (otherwise it's the same as the one it views)`);
+    if (!ed.base && ed.raw.school !== undefined) errors.push(`${at}: school = false only goes with view_of`);
     if (ed.id && ed.file && !ed.base) {
       const pre = storagePrefix(ed);
       if (prefixes.has(pre)) errors.push(`${at}: shares saved data (${pre}) with another edition`);
@@ -206,19 +208,11 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
   for (const [w, i, t, close] of want) if (isClose(w, i, t) !== close) errors.push(`js/phonics.js: isClose("${w}", ${i}, "${t}") should be ${close}`);
 }
 
-// An edition that extends another shows both's packs and saves with it, so no pack id may be in both.
-for (const ed of editions.filter((e) => e.base)) {
-  try {
-    const own = parse(readFileSync(join(root, ed.file), "utf8")).pack || [], base = parse(readFileSync(join(root, ed.base.file), "utf8")).pack || [];
-    for (const p of own) if (base.some((b) => b.id === p.id)) errors.push(`${ed.file}: pack id "${p.id}" is also in ${ed.base.file}, which it extends`);
-  } catch (e) {} // reported below
-}
-
 // Every word list in every edition: { id (for messages), text, custom }.
 const lists = [];
 const textOk = new Set(); // packs with words_in_text = true
 for (const ed of editions) {
-  if (!ed.file || !existsSync(join(root, ed.file))) continue;
+  if (ed.base || !ed.file || !existsSync(join(root, ed.file))) continue; // a view's file is checked as its base's
   const file = ed.file;
   const tomlText = readFileSync(join(root, file), "utf8");
   let raw = { pack: [] }, packs = {}, starter = "";
@@ -263,7 +257,7 @@ for (const ed of editions) {
     ids.add(p.id);
   }
   if (!(raw.pack || []).length) errors.push(`${file}: needs at least one [[pack]]`);
-  if (!starter && !ed.base) errors.push(`${file}: missing [custom] words = """...""" (only an edition that extends another can leave it out, taking that one's)`);
+  if (!starter) errors.push(`${file}: missing [custom] words = """..."""`);
   const sio = ed.soundItOut;
   for (const [id, p] of Object.entries(packs)) lists.push({ id: tag + id, text: p.list, custom: false, sio });
   lists.push({ id: tag + "custom", text: starter, custom: true, sio });

@@ -52,10 +52,96 @@
 #               and sits last; it opens once any other pack is finished (Champion), and
 #               finishing a puzzle in it earns Hard Mode. Name it for its theme, never "Hard mode".
 #
-# This is the 3rd grade edition; editions.toml lists every grade's file. A class's school
-# lists go in an edition that extends this one (3rd grade, SA-G: editions/g3-sag.toml).
+# This is the 3rd grade edition; editions.toml lists every grade's file.
+# School units go first, newest at the top (add Unit 4 above Unit 3).
 #
 # Run `npm run check` after editing; it catches typos and builds test puzzles.
+
+[[pack]]
+id = "g3-2026-unit4"
+name = "Unit 4"
+note = "3rd grade 2026 school words. A sound wave means listen, then spell."
+school = true
+test = "2026-12-16"
+words = """
+she "She can see the dog."
+e-ven (eee-vin) "Four and six are even numbers." ~"Not odd at all."
+pho-to (foe-toe) "Grandma keeps a photo of us on her fridge." ~"Say cheese!"
+ma-jor (may-jur) "We made a major mess in the kitchen." ~"Major spelling achievement!"
+re-cent (ree-sent) "This is a recent picture of my dog."
+mid-dle (mid-dull) "I sat in the middle seat of the car."
+puz-zle 🧩 (puz-zull) ~"Puzzle-ception!"
+ti-tle (tie-tull) "The title of my book is on the cover."
+ea-gle 🦅 (eee-gull)
+gen-tle (jen-tull) "Be gentle with the new kitten."
+speed "The bikes picked up speed going down the hill."
+bright "The sun is very bright today."
+grow "Plants need water and sun to grow."
+sub-way (sub-way) "We rode the subway under the city." ~"Next stop: more words!"
+en-joy (in-joy) "I enjoy reading books before bed." ~"Enjoying every letter!"
+what "What is your name?" ~"What a word!"
+when "When will the bus get here?" ~"When's the next word?"
+which "Which shirt do you want to wear?" ~"Not the spooky kind."
+how "How do you make a paper boat?" ~"How about another word?"
+write "I write my name on my paper."
+"""
+
+[[pack]]
+id = "g3-2026-unit3"
+name = "Unit 3"
+note = "3rd grade 2026 school words. A sound wave means listen, then spell."
+school = true
+test = "2026-11-13"
+words = """
+yard 🏡
+storm ⛈️ ~"I'm not scared. Okay, maybe."
+more ➕ ~"Yay! More spelling words!"
+ex-plore 🧭 (ex-plore) ~"Onward!"
+u-ni-form (you-nih-form) "She wears her uniform to soccer practice."
+third 🥉
+germs 🦠 ~"Soap to the rescue!"
+burn-ing 🔥 (burn-ing) ~"It's volcano day!"
+un-hurt (un-hurt) "He fell off his bike but was unhurt." ~"Phew!"
+ob-serve (ub-zurv) "We observe the ants with a magnifying glass." ~"Fascinating."
+ex-it (eggs-it) "When the movie ended, we left through the exit." ~"Stage left!"
+stomp "The elephants stomp through the mud."
+chick-en 🐔 (chick-in) ~"Jockey!"
+pub-lish (pub-lish) "Our class will publish a book of poems." ~"Extra! Extra!"
+pan-ic 😱 (pan-ikk) ~"Everybody stay calm!"
+these "These shoes are too small for me."
+don't "Please don't forget your lunch." ~"Okay, I won't."
+on-ly (own-lee) "I could find only one sock."
+those "Those birds are flying south for the winter."
+done "I am done with my homework." ~"Nope! I could spell forever."
+"""
+
+[[pack]]
+id = "g3-2026-unit2"
+name = "Unit 2"
+note = "3rd grade 2026 school words. A sound wave means listen, then spell."
+school = true
+words = """
+wheel 🛞 ~"Wheelie good spelling!"
+beach 🏖️ ~"Sunscreen, then spelling!"
+sweep 🧹 ~"Dust bunnies, beware!"
+mis-read (miss-reed) "Try not to misread the sign on the door."
+com-pete (kum-peet) "Our teams will compete in the big race." ~"Game on!"
+light 💡 ~"You lit it up!"
+pies 🥧
+shy 🫣 ~"Um... hi."
+ex-cit-ed 🤩 (ex-site-edd) ~"Can't. Sit. Still."
+sun-shine ☀️ (sun-shine)
+cow-boy 🤠 (cow-boy) ~"Yee haw!"
+in-side (in-side) "It is raining, so we will play inside."
+sea-food 🦐 (sea-food)
+su-per-mar-ket 🛒 (soo-purr-mahr-kit) ~"Aisle five: more words!"
+some-bod-y (sum-bod-eee) "Somebody left a jacket on the bus."
+their "The kids hung their coats on the hooks."
+a-round (uh-round) "We walked all the way around the lake."
+they "They are coming over after school."
+would "Would you like to play a game?"
+al-ways (all-ways) "I always brush my teeth before bed." ~"Always. Be. Spelling."
+"""
 
 [[pack]]
 id = "blends"

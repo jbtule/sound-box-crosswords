@@ -131,7 +131,7 @@ export function catalog(state) {
     var champs = real.filter(function (p) { return p.done >= p.total; }).length;
     var legends = real.filter(function (p) { return (p.firsts || 0) >= p.total; }).length;
     var where = state.edition ? " in " + state.edition : "";
-    // An edition that extends another shares its saved achievements but has more packs, so its
+    // A view of another edition shares its saved achievements but has fewer packs, so its
     // grand ones are its own (state.grand: ":<edition id>"); the base's keep their plain ids.
     var g = state.grand || "";
     out.push({ id: "grand:champion" + g, icon: "👑", title: "Champion of Champions", detail: "Conquered every pack" + where, goal: real.length, have: champs,

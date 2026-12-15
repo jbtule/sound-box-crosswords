@@ -52,7 +52,7 @@ var PROFILES = [], PROFILE = "default";
 // Everything a profile keeps in each grade, and of its own.
 var GRADE_KEYS = ["progress", "log", "counts", "days", "achievements", "slips", "stars", "guessing", "seenEntrances", "settings", "custom",
   "puzzle", "pending", "entranceQueue", "entranceDue", "pack", "entrances", "syncBase", "quipAt", "entranceLog"];
-var OWN_KEYS = ["edition", "linkKey", "syncedAt", "extensionChecked"];
+var OWN_KEYS = ["edition", "linkKey", "syncedAt"];
 function loadProfiles() {
   PROFILES = device.get("profiles", null) || [];
   if (!PROFILES.length) PROFILES = [{ id: "default", name: "" }];
@@ -176,28 +176,6 @@ function homeScreenEdition(e) {
   } catch (err) {}
 }
 
-// When an edition gets an extension (school lists moved out of it into one that extends it), a
-// player who played those lists here is moved to the extension, once, so they don't seem to vanish.
-async function toExtension(ed, packs) {
-  // Playing an extension (picked, linked or moved) settles it: a later switch to the base sticks.
-  if (ed.base) { who.set("extensionChecked", true); return ed; }
-  if (who.get("extensionChecked", false)) return ed;
-  var kids = EDITIONS.filter(function (e) { return e.base === ed; });
-  var prog = store.get("progress", {}) || {}, gone = Object.keys(prog).filter(function (id) { return !packs[id]; });
-  for (var kid of kids) {
-    if (!gone.length) break;
-    var own;
-    try { own = (await loadPacks(kid.file)).packs; } catch (e) { return ed; } // offline: try again next launch
-    if (gone.some(function (id) { return id !== "mine" && own[id]; })) {
-      who.set("edition", kid.id); who.set("extensionChecked", true);
-      homeScreenEdition(kid); // pickEdition already pointed the Home Screen address at the base
-      return kid;
-    }
-  }
-  who.set("extensionChecked", true);
-  return ed;
-}
-
 // index.html starts as html.loading (a loader instead of the half-built page); this shows the app.
 function appReady() {
   var h = document.documentElement, loader = document.getElementById("loader");
@@ -208,13 +186,13 @@ function appReady() {
   // of the page turns visible at once, until a scroll; nudge one, a pixel down and back.
   requestAnimationFrame(function () { window.scrollBy(0, 1); requestAnimationFrame(function () { window.scrollBy(0, -1); }); });
 }
-// EDITIONS: every edition offered; GRADES: the ones with saved data of their own (an edition
-// that extends another saves with it: words.js readEditions).
+// EDITIONS: every edition offered; GRADES: the ones with saved data of their own (a view of
+// another edition saves with it: words.js readEditions).
 var PACKS, DEFAULT_CUSTOM, EDITIONS, GRADES, EDITION;
 try {
   // Imported here, not at the top: words.js pulls in the TOML parser from the CDN, and a
   // failed static import would stop this whole module before it could show Try again.
-  var { loadPacks, loadEditions, loadEditionPacks, storagePrefix, savesWith, savedGrades, PACK_KINDS } = await import("./words.js");
+  var { loadEditions, loadEditionPacks, storagePrefix, savesWith, savedGrades, PACK_KINDS } = await import("./words.js");
   EDITIONS = await loadEditions();
   GRADES = savedGrades(EDITIONS);
   moveChime();
@@ -223,8 +201,6 @@ try {
   EDITION = await pickEdition(EDITIONS);
   PREFIX = gradePrefix(PROFILE, EDITION);
   ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
-  EDITION = await toExtension(EDITION, PACKS);
-  if (EDITION.base) ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
 } catch (e) {
   appReady();
   // A home-screen app has no reload button, so offer one.
@@ -1328,7 +1304,7 @@ function renderGrades() {
 }
 $("#editionSel").addEventListener("change", function (e) {
   if (e.target.value === EDITION.id) return;
-  who.set("edition", e.target.value); who.set("extensionChecked", true); // picked: no moving it
+  who.set("edition", e.target.value);
   reloadClean();
 });
 // Start over: clears this edition's progress and everything earned from it. Achievements,
@@ -2165,7 +2141,7 @@ function renderSplit() {
   list.innerHTML = "";
   eds.forEach(function (ed) {
     var row = document.createElement("div"), head = document.createElement("span"), opts = document.createElement("div");
-    // A grade's data also covers the editions that extend it: name them all.
+    // A grade's data also covers the editions that are views of it: name them all.
     var label = EDITIONS.filter(function (e) { return savesWith(e) === ed; }).map(function (e) { return e.name; }).join(" / ");
     row.className = "split-row"; head.textContent = label; opts.className = "opt";
     opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", label);

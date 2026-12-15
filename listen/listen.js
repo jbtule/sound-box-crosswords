@@ -8,7 +8,7 @@
 // changed hint is a new clip and shows up as not heard. Marks from before were keyed by
 // clip alone; their ✓ still counts for any word not marked since (their ✗ doesn't, since
 // it may have been about another word).
-import { readPacks, readEditions } from "../js/words.js";
+import { readPacks, readEditions, savedGrades } from "../js/words.js";
 import { SOUNDS, EXAMPLE, blendsIn } from "../js/phonics.js";
 import { parseList, clipsFor } from "../js/crossword.js";
 
@@ -362,7 +362,7 @@ async function start() {
   var params = new URLSearchParams(location.search), id = params.get("pack");
   var eds, all = [], audio;
   try {
-    eds = readEditions(await getText("../editions.toml"));
+    eds = savedGrades(readEditions(await getText("../editions.toml"))); // a view's packs are its base's
     audio = await getJSON("../audio.json", LIVE + "audio.json");
     if (audio && audio.clips) {
       for (var ed of eds) {
