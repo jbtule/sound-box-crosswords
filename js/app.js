@@ -137,14 +137,19 @@ async function chooseEdition(eds) {
   var byId = function (id) { return eds.find(function (e) { return e.id === id; }); };
   var params = new URLSearchParams(location.search), asked = params.get("edition");
   if (asked !== null && byId(asked)) { who.set("edition", asked); return byId(asked); }
-  var saved = byId(who.get("edition", ""));
-  if (saved) return saved;
-  var start = byId(params.get("start") || "");
-  if (start) { who.set("edition", start.id); return start; }
-  var before = ["progress", "log", "settings", "achievements"].some(function (k) { return who.get(k, null) != null; });
-  var original = eds.find(function (e) { return !e.base && e.file === "packs.toml"; }); // not its view, which shares the file
-  if (before && original) { who.set("edition", original.id); return original; }
-  if (eds.length === 1) return eds[0];
+  // ?grade=<id> (the share sheet's grade link, for a grade with a class): that grade, asking
+  // only "Which class?", unless this player already plays it.
+  var gradeOf = byId(params.get("grade") || ""), saved = byId(who.get("edition", ""));
+  if (gradeOf && saved && savesWith(saved) === savesWith(gradeOf)) return saved;
+  if (!gradeOf) {
+    if (saved) return saved;
+    var start = byId(params.get("start") || "");
+    if (start) { who.set("edition", start.id); return start; }
+    var before = ["progress", "log", "settings", "achievements"].some(function (k) { return who.get(k, null) != null; });
+    var original = eds.find(function (e) { return !e.base && e.file === "packs.toml"; }); // not its view, which shares the file
+    if (before && original) { who.set("edition", original.id); return original; }
+    if (eds.length === 1) return eds[0];
+  }
   gradeTapped = true; // that tap also lets sound play, so no Start button after it
   // Grade first, then class: one button per grade (an edition and its views, which save
   // together), and only for a grade with a class edition, "Which class?" with the class's
@@ -175,8 +180,10 @@ async function chooseEdition(eds) {
     });
   };
   var GRADE_HELP = $("#gradeHelp").textContent, chosen = null;
+  var preset = gradeOf && grades.find(function (x) { return x.base === savesWith(gradeOf); });
   while (!chosen) {
-    var g = await ask("Which grade?", GRADE_HELP, grades.map(function (x) { return [x.base.raw.name, x]; }));
+    var g = preset || await ask("Which grade?", GRADE_HELP, grades.map(function (x) { return [x.base.raw.name, x]; }));
+    preset = null; // Back from "Which class?" goes to "Which grade?"
     if (g.eds.length === 1) { chosen = g.eds[0]; break; }
     // Classes first, then the plain grade.
     var opts = g.eds.filter(function (e) { return e.raw.class; }).map(function (e) { return [e.raw.class, e]; });
@@ -194,7 +201,7 @@ async function chooseEdition(eds) {
 function homeScreenEdition(e) {
   try {
     var params = new URLSearchParams(location.search);
-    params.delete("edition");
+    params.delete("edition"); params.delete("grade");
     params.set("start", e.id);
     history.replaceState(null, "", location.pathname + "?" + params + location.hash);
     var link = document.querySelector('link[rel="manifest"]');
@@ -1892,9 +1899,16 @@ function shareChoices() {
   out.push(["All grades", ""]);
   return out;
 }
+// A grade with a class edition is shared as ?grade=, which asks "Which class?"; the rest as ?edition=.
+function shareLink(id) {
+  if (!id) return SHARE_BASE;
+  var e = EDITIONS.find(function (x) { return x.id === id; });
+  var classes = !e.raw.class && EDITIONS.some(function (x) { return savesWith(x) === savesWith(e) && x.raw.class; });
+  return SHARE_BASE + (classes ? "?grade=" : "?edition=") + encodeURIComponent(id);
+}
 function renderShare() {
   var r = document.querySelector('#shareScope input:checked'), id = r ? r.value : "";
-  var want = SHARE.url = SHARE_BASE + (id ? "?edition=" + encodeURIComponent(id) : "");
+  var want = SHARE.url = shareLink(id);
   $("#shareUrl").textContent = want;
   loadQR()
     .then(function (Q) { return Q.toString(want, { type: "svg", errorCorrectionLevel: "M", margin: 2 }); })

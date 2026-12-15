@@ -187,7 +187,8 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   with `icon-192.png` and `icon-512.png`.
 - Share sheet (footer link; `openShare` / `renderShare` in `app.js`): a QR code drawn by
   `qrcode` for the site's fixed address, or with `?edition=<id>` when sharing just this
-  class or grade (`shareChoices`: this class, its plain grade, all grades; the narrowest is the default), plus the link, the share sheet or Copy link.
+  class or grade (`shareChoices`: this class, its plain grade, all grades; the narrowest is the default; a grade with a class edition
+  is shared as `?grade=<id>`, which asks only "Which class?" unless the player already plays that grade: `shareLink`), plus the link, the share sheet or Copy link.
 - `social-card.png`: the link-preview image (`og:image` in `index.html`), 1200×630. Made by
   `npm run card` (`scripts/card.mjs` screenshots `scripts/social-card.html`, which borrows
   `styles.css`); rerun after changing either. Its words must not be pack words.
