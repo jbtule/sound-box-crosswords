@@ -1881,9 +1881,20 @@ function loadQR() {
   if (!qrLib) qrLib = import("qrcode").then(function (m) { return m.default || m; });
   return qrLib;
 }
+// What the share sheet can link to, narrowest first: this class (a class edition), this grade
+// (its plain view, or the edition itself), all grades (the grade question). [label, edition id or ""].
+function shareChoices() {
+  if (EDITIONS.length < 2) return [];
+  var out = [], plain = EDITIONS.find(function (e) { return savesWith(e) === savesWith(EDITION) && !e.raw.class; });
+  if (EDITION.raw.class) out.push(["Class " + EDITION.raw.class, EDITION.id]);
+  if (!EDITION.raw.class) out.push([EDITION.raw.name, EDITION.id]);
+  else if (plain) out.push([plain.raw.name, plain.id]);
+  out.push(["All grades", ""]);
+  return out;
+}
 function renderShare() {
-  var one = EDITIONS.length > 1 && $("#shareOne").checked;
-  var want = SHARE.url = SHARE_BASE + (one ? "?edition=" + encodeURIComponent(EDITION.id) : "");
+  var r = document.querySelector('#shareScope input:checked'), id = r ? r.value : "";
+  var want = SHARE.url = SHARE_BASE + (id ? "?edition=" + encodeURIComponent(id) : "");
   $("#shareUrl").textContent = want;
   loadQR()
     .then(function (Q) { return Q.toString(want, { type: "svg", errorCorrectionLevel: "M", margin: 2 }); })
@@ -1900,8 +1911,14 @@ function renderShare() {
 var canShare = typeof navigator.share === "function" && (typeof navigator.canShare !== "function" || navigator.canShare(SHARE));
 $("#shareGo").hidden = !canShare;
 function openShare() {
-  $("#shareScope").hidden = EDITIONS.length < 2;
-  $("#shareOneName").textContent = EDITION.name;
+  var box = $("#shareScope"), choices = shareChoices();
+  box.innerHTML = ""; box.hidden = !choices.length;
+  choices.forEach(function (c, i) {
+    var lab = document.createElement("label"), r = noSpellHelp(document.createElement("input"));
+    r.type = "radio"; r.name = "shareScope"; r.value = c[1]; r.checked = i === 0;
+    lab.append(r, " " + c[0]);
+    box.appendChild(lab);
+  });
   renderShare();
   $("#shareCopy").textContent = "Copy link";
   $("#shareSheet").hidden = false;
@@ -1909,7 +1926,7 @@ function openShare() {
 }
 function closeShare() { $("#shareSheet").hidden = true; $("#shareBtn").focus(); refreshPill(); }
 $("#shareBtn").addEventListener("click", openShare);
-["shareOne", "shareAll"].forEach(function (id) { $("#" + id).addEventListener("change", renderShare); });
+$("#shareScope").addEventListener("change", renderShare);
 $("#shareClose").addEventListener("click", closeShare);
 $("#shareSheet").addEventListener("click", function (e) { if (e.target === $("#shareSheet")) closeShare(); });
 $("#shareGo").addEventListener("click", function () {
