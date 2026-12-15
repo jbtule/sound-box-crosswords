@@ -10,12 +10,15 @@ export const PACK_KINDS = { school: "School list.", hard: "Hard mode." };
 // Always last: the custom list, saved in localStorage.
 const MINE = { name: "Custom", note: "Your own word list. Change it in Settings.", list: "" };
 
-// TOML text → { packs: { id: { name, note, list } } in file order, starter: "..." }.
+// TOML text → { packs: { id: { name, note, list, group, chip, ... } } in file order, starter: "...",
+// groups: [{ id, name }] }. Groups (optional) gather packs into labeled rows of chips; a grouped
+// pack's chip shows its short `chip` label ("4"), the row's heading the rest.
 export function readPacks(text) {
   var data = parse(text), packs = {};
-  (data.pack || []).forEach(function (p) { packs[p.id] = { name: p.name, note: p.note, list: p.words, school: p.school === true, hard: p.hard === true, test: typeof p.test === "string" ? p.test : null }; });
+  (data.pack || []).forEach(function (p) { packs[p.id] = { name: p.name, note: p.note, list: p.words, school: p.school === true, hard: p.hard === true, test: typeof p.test === "string" ? p.test : null, group: typeof p.group === "string" ? p.group : null, chip: typeof p.chip === "string" ? p.chip : null }; });
   packs.mine = MINE;
-  return { packs: packs, starter: data.custom ? data.custom.words.trim() : "" };
+  var groups = (data.group || []).map(function (g) { return { id: g.id, name: g.name }; });
+  return { packs: packs, starter: data.custom ? data.custom.words.trim() : "", groups: groups };
 }
 
 // TOML text → [{ id, name, short, file, keyboard, soundItOut, base, noSchool }] in offer order.
@@ -56,7 +59,7 @@ export function editionPacks(edition, data) {
   if (!edition.noSchool) return data;
   var packs = {};
   Object.keys(data.packs).forEach(function (id) { if (!data.packs[id].school) packs[id] = data.packs[id]; });
-  return { packs: packs, starter: data.starter };
+  return { packs: packs, starter: data.starter, groups: data.groups };
 }
 
 // Fetches a site file, carrying this module's ?v= cache-busting stamp (added at deploy).

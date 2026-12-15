@@ -230,12 +230,20 @@ for (const ed of editions) {
   }
   const ids = new Set();
   const tag = file === "packs.toml" ? "" : ed.id + "/";
+  for (const g of raw.group || []) {
+    if (typeof g.id !== "string" || typeof g.name !== "string" || !g.name.trim()) errors.push(`${file}: each [[group]] needs id and name`);
+    else if (!(raw.pack || []).some((p) => p.group === g.id)) errors.push(`${file}: group "${g.id}" has no packs`);
+  }
   for (const [i, p] of (raw.pack || []).entries()) {
     const label = `${file} pack #${i + 1}${p.id ? ` (${p.id})` : ""}`;
     for (const f of ["id", "name", "note", "words"]) {
       if (typeof p[f] !== "string" || !p[f].trim()) errors.push(`${label}: needs ${f} = "..."`);
     }
     if (p.id === "mine") errors.push(`${label}: id "mine" is reserved for the Custom list`);
+    // Groups ([[group]]): a pack's group must be listed; a grouped pack needs a short chip label.
+    if (p.group !== undefined && !(raw.group || []).some((g) => g.id === p.group)) errors.push(`${label}: group "${p.group}" isn't a [[group]] in ${file}`);
+    if (p.group !== undefined && (typeof p.chip !== "string" || !p.chip.trim() || p.chip.length > 8)) errors.push(`${label}: a grouped pack needs chip = "..." (its short label in the group's row, up to 8 characters)`);
+    if (p.chip !== undefined && p.group === undefined) errors.push(`${label}: chip only goes with group`);
     if (ids.has(p.id)) errors.push(`${label}: id "${p.id}" is used twice`);
     // The note is shown on screen, so it must not spell out a pack word, even split
     // into syllables ("fr-og"). That would turn recall into copying.

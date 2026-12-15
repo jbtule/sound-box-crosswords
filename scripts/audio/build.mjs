@@ -126,8 +126,9 @@ export function planClips() {
   // What achievement cards say aloud: "New achievement!", titles and details, for every
   // edition's packs.
   for (const ed of savedGrades(readEditions(readFileSync(join(root, "editions.toml"), "utf8")))) {
-    const { packs } = readPacks(readFileSync(join(root, ed.file), "utf8"));
+    const { packs, groups } = readPacks(readFileSync(join(root, ed.file), "utf8"));
     spokenLines(Object.entries(packs).map(([id, p]) => ({ id, name: p.name }))).forEach((t) => add("p", t));
+    groups.forEach((g) => add("p", g.name + ".")); // said after a grouped pack's name (switchPack)
   }
   // Every Sound it out sound, whether or not a word uses it yet (the listen check plays them all).
   Object.keys(JSON.parse(readFileSync(join(root, "scripts/audio/sounds/picks.json"), "utf8"))).forEach((name) => add("f", name));
