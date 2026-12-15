@@ -130,7 +130,8 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
     if (ed.file && !existsSync(join(root, ed.file))) errors.push(`${at}: missing file ${ed.file}`);
     if (!["qwerty", "abc"].includes(ed.keyboard)) errors.push(`${at}: keyboard should be "qwerty" or "abc"`);
     if (ed.raw && ed.raw.sound_it_out !== undefined && typeof ed.raw.sound_it_out !== "boolean") errors.push(`${at}: sound_it_out should be true or false`);
-    if (ed.id && ed.file) {
+    if (ed.base && (ed.raw.keyboard !== undefined || ed.raw.sound_it_out !== undefined)) errors.push(`${at}: takes keyboard and sound_it_out from the edition it extends; leave them off`);
+    if (ed.id && ed.file && !ed.base) {
       const pre = storagePrefix(ed);
       if (prefixes.has(pre)) errors.push(`${at}: shares saved data (${pre}) with another edition`);
       prefixes.add(pre);
@@ -205,6 +206,14 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
   for (const [w, i, t, close] of want) if (isClose(w, i, t) !== close) errors.push(`js/phonics.js: isClose("${w}", ${i}, "${t}") should be ${close}`);
 }
 
+// An edition that extends another shows both's packs and saves with it, so no pack id may be in both.
+for (const ed of editions.filter((e) => e.base)) {
+  try {
+    const own = parse(readFileSync(join(root, ed.file), "utf8")).pack || [], base = parse(readFileSync(join(root, ed.base.file), "utf8")).pack || [];
+    for (const p of own) if (base.some((b) => b.id === p.id)) errors.push(`${ed.file}: pack id "${p.id}" is also in ${ed.base.file}, which it extends`);
+  } catch (e) {} // reported below
+}
+
 // Every word list in every edition: { id (for messages), text, custom }.
 const lists = [];
 const textOk = new Set(); // packs with words_in_text = true
@@ -254,7 +263,7 @@ for (const ed of editions) {
     ids.add(p.id);
   }
   if (!(raw.pack || []).length) errors.push(`${file}: needs at least one [[pack]]`);
-  if (!starter) errors.push(`${file}: missing [custom] words = """..."""`);
+  if (!starter && !ed.base) errors.push(`${file}: missing [custom] words = """...""" (only an edition that extends another can leave it out, taking that one's)`);
   const sio = ed.soundItOut;
   for (const [id, p] of Object.entries(packs)) lists.push({ id: tag + id, text: p.list, custom: false, sio });
   lists.push({ id: tag + "custom", text: starter, custom: true, sio });

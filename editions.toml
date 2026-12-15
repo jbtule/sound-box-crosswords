@@ -13,6 +13,11 @@
 #   keyboard  optional letter pad default for a new player: "qwerty" (default) or "abc"
 #   sound_it_out  optional, true: words with their sounds listed ({c a t}) get a Sound it
 #             out button that says each sound while its letters light up
+#   extends   optional, another edition's id: builds on it. This file's packs come first,
+#             then all of that edition's, and it saves with that edition (the same progress,
+#             achievements, pictures, colors and settings in both; switching keeps them). For a
+#             class's school lists on top of a grade's packs. Takes that edition's keyboard and
+#             sound_it_out; its pack ids must differ from that edition's.
 #
 # Listed in the order they're offered. `npm run check` validates every file listed here.
 
@@ -35,3 +40,10 @@ id = "g3"
 name = "3rd grade"
 short = "3rd grade"
 file = "packs.toml"
+
+[[edition]]
+id = "g3-sag-2026"
+name = "3rd grade, SA-G 2026-27"
+short = "3rd SA-G"
+file = "editions/g3-sag.toml"
+extends = "g3"

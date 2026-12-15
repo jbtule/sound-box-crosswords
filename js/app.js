@@ -52,7 +52,7 @@ var PROFILES = [], PROFILE = "default";
 // Everything a profile keeps in each grade, and of its own.
 var GRADE_KEYS = ["progress", "log", "counts", "days", "achievements", "slips", "stars", "guessing", "seenEntrances", "settings", "custom",
   "puzzle", "pending", "entranceQueue", "entranceDue", "pack", "entrances", "syncBase", "quipAt", "entranceLog"];
-var OWN_KEYS = ["edition", "linkKey", "syncedAt"];
+var OWN_KEYS = ["edition", "linkKey", "syncedAt", "extensionChecked"];
 function loadProfiles() {
   PROFILES = device.get("profiles", null) || [];
   if (!PROFILES.length) PROFILES = [{ id: "default", name: "" }];
@@ -176,6 +176,21 @@ function homeScreenEdition(e) {
   } catch (err) {}
 }
 
+// When an edition gets an extension (school lists moved out of it into one that extends it), a
+// player who played those lists here is moved to the extension, once, so they don't seem to vanish.
+async function toExtension(ed, packs) {
+  if (ed.base || who.get("extensionChecked", false)) return ed;
+  var kids = EDITIONS.filter(function (e) { return e.base === ed; });
+  var prog = store.get("progress", {}) || {}, gone = Object.keys(prog).filter(function (id) { return !packs[id]; });
+  for (var kid of kids) {
+    if (!gone.length) break;
+    var own = (await loadPacks(kid.file)).packs;
+    if (gone.some(function (id) { return id !== "mine" && own[id]; })) { who.set("edition", kid.id); who.set("extensionChecked", true); return kid; }
+  }
+  who.set("extensionChecked", true);
+  return ed;
+}
+
 // index.html starts as html.loading (a loader instead of the half-built page); this shows the app.
 function appReady() {
   var h = document.documentElement, loader = document.getElementById("loader");
@@ -186,18 +201,23 @@ function appReady() {
   // of the page turns visible at once, until a scroll; nudge one, a pixel down and back.
   requestAnimationFrame(function () { window.scrollBy(0, 1); requestAnimationFrame(function () { window.scrollBy(0, -1); }); });
 }
-var PACKS, DEFAULT_CUSTOM, EDITIONS, EDITION;
+// EDITIONS: every edition offered; GRADES: the ones with saved data of their own (an edition
+// that extends another saves with it: words.js readEditions).
+var PACKS, DEFAULT_CUSTOM, EDITIONS, GRADES, EDITION;
 try {
   // Imported here, not at the top: words.js pulls in the TOML parser from the CDN, and a
   // failed static import would stop this whole module before it could show Try again.
-  var { loadPacks, loadEditions, storagePrefix, PACK_KINDS } = await import("./words.js");
+  var { loadPacks, loadEditions, loadEditionPacks, storagePrefix, savesWith, savedGrades, PACK_KINDS } = await import("./words.js");
   EDITIONS = await loadEditions();
+  GRADES = savedGrades(EDITIONS);
   moveChime();
-  upgradeStorage(EDITIONS);
+  upgradeStorage(GRADES);
   loadProfiles();
   EDITION = await pickEdition(EDITIONS);
   PREFIX = gradePrefix(PROFILE, EDITION);
-  ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadPacks(EDITION.file));
+  ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
+  EDITION = await toExtension(EDITION, PACKS);
+  if (EDITION.base) ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
 } catch (e) {
   appReady();
   // A home-screen app has no reload button, so offer one.
@@ -215,7 +235,7 @@ function moveChime() {
   if (device.get("chimeMoved", false)) return;
   var was = (device.get("shared", {}) || {}).chime;
   if (was === undefined) was = (device.get("settings", {}) || {}).chime;
-  if (was !== undefined) EDITIONS.forEach(function (ed) {
+  if (was !== undefined) GRADES.forEach(function (ed) {
     var key = storagePrefix(ed) + "settings";
     try { var s = JSON.parse(localStorage.getItem(key)) || {}; s.chime = was; localStorage.setItem(key, JSON.stringify(s)); } catch (e) {}
   });
@@ -1918,12 +1938,12 @@ function saveProfiles() { device.set("profiles", PROFILES); }
 function linkKey(id) { var k = whoOf(id).get("linkKey", null); return isKey(k) ? k : null; }
 function unlink(id) {
   try { localStorage.removeItem(profilePrefix(id) + "linkKey"); } catch (e) {}
-  EDITIONS.forEach(function (ed) { try { localStorage.removeItem(gradePrefix(id, ed) + "syncBase"); } catch (e) {} });
+  GRADES.forEach(function (ed) { try { localStorage.removeItem(gradePrefix(id, ed) + "syncBase"); } catch (e) {} });
 }
 function gradeStore(id, ed) { return storage(function () { return gradePrefix(id, ed); }); }
 // The grade being played lives in this page's variables, which are what gets saved; others
 // are read and written in storage. (Not while Receive is replacing this profile.)
-function isLive(id, ed) { return !receiving && id === PROFILE && ed.id === EDITION.id; }
+function isLive(id, ed) { return !receiving && id === PROFILE && ed === savesWith(EDITION); }
 function readGrade(id, ed) {
   if (isLive(id, ed)) return { progress: progress, log: log, counts: counts, days: days, achievements: earned, slips: slips, stars: stars, guessing: guessing, seenEntrances: store.get("seenEntrances", []), settings: settings, custom: store.get("custom", null) };
   var g = gradeStore(id, ed), d = {};
@@ -1968,7 +1988,7 @@ async function syncProfile(id) {
   // grades did sync.
   var failed = null, synced = 0;
   var serious = function (e) { return e && (e.big || e.newer) ? 1 : 2; };
-  for (var ed of EDITIONS) {
+  for (var ed of GRADES) {
     // The grade being played always syncs, even with no progress yet: then a player sent from a
     // brand-new device still has something saved (its settings) for the other device to link to.
     if (remote.indexOf(ed.id) < 0 && !hasData(id, ed) && !isLive(id, ed)) continue;
@@ -2127,7 +2147,7 @@ $("#goRecv").addEventListener("click", function () { linkView("Recv"); showScan(
 // linked player: syncing would bring the moved progress back.
 function splitEditions() {
   if (PROFILES.length > 1 || linkKey(PROFILE)) return [];
-  var eds = EDITIONS.filter(function (ed) { return hasData(PROFILE, ed); });
+  var eds = GRADES.filter(function (ed) { return hasData(PROFILE, ed); });
   return eds.length > 1 ? eds : [];
 }
 function renderSplit() {
@@ -2187,9 +2207,9 @@ $("#addGo").addEventListener("click", function () {
   if (gone.length) {
     receiving = true; // read the grades from storage, not this page, and no syncing meanwhile
     gone.forEach(function (ed) { moveGrade(PROFILE, id, ed); });
-    whoOf(id).set("edition", (gone.find(function (ed) { return ed.id === EDITION.id; }) || gone[0]).id);
-    var kept = EDITIONS.find(function (ed) { return gone.indexOf(ed) < 0 && hasData(PROFILE, ed); });
-    if (gone.indexOf(EDITION) >= 0 && kept) who.set("edition", kept.id);
+    whoOf(id).set("edition", gone.indexOf(savesWith(EDITION)) >= 0 ? EDITION.id : gone[0].id);
+    var kept = GRADES.find(function (ed) { return gone.indexOf(ed) < 0 && hasData(PROFILE, ed); });
+    if (gone.indexOf(savesWith(EDITION)) >= 0 && kept) who.set("edition", kept.id);
   }
   device.set("profile", id);
   reloadClean();
@@ -2292,7 +2312,7 @@ function gotKey(key) {
   incoming = key;
   $("#recvScan").hidden = true; $("#receiveBox").hidden = false; $("#recvMsg").textContent = "";
   $("#receiveBox").classList.remove("arrive-in"); void $("#receiveBox").offsetWidth; $("#receiveBox").classList.add("arrive-in");
-  var mine = EDITIONS.some(function (ed) { return hasData(PROFILE, ed); });
+  var mine = GRADES.some(function (ed) { return hasData(PROFILE, ed); });
   $("#recvReplace").checked = !mine; $("#recvAdd").checked = mine;
   $("#recvWarn").textContent = mine ? "This device’s progress is replaced by theirs." : "Nothing is played here yet, so nothing is lost.";
   $("#recvName").value = "";
@@ -2348,8 +2368,8 @@ $("#recvGo").addEventListener("click", async function () {
   }
   whoOf(target).set("linkKey", key);
   try { await syncProfile(target); } catch (e) {} // otherwise it syncs at the next launch
-  var known = grades.filter(function (g) { return EDITIONS.some(function (ed) { return ed.id === g; }); });
-  whoOf(target).set("edition", known.indexOf(EDITION.id) >= 0 || !known.length ? EDITION.id : known[0]);
+  var known = grades.filter(function (g) { return GRADES.some(function (ed) { return ed.id === g; }); });
+  whoOf(target).set("edition", known.indexOf(savesWith(EDITION).id) >= 0 || !known.length ? EDITION.id : known[0]);
   device.set("profile", target);
   reloadClean();
 });
