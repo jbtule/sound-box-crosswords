@@ -179,13 +179,20 @@ function homeScreenEdition(e) {
 // When an edition gets an extension (school lists moved out of it into one that extends it), a
 // player who played those lists here is moved to the extension, once, so they don't seem to vanish.
 async function toExtension(ed, packs) {
-  if (ed.base || who.get("extensionChecked", false)) return ed;
+  // Playing an extension (picked, linked or moved) settles it: a later switch to the base sticks.
+  if (ed.base) { who.set("extensionChecked", true); return ed; }
+  if (who.get("extensionChecked", false)) return ed;
   var kids = EDITIONS.filter(function (e) { return e.base === ed; });
   var prog = store.get("progress", {}) || {}, gone = Object.keys(prog).filter(function (id) { return !packs[id]; });
   for (var kid of kids) {
     if (!gone.length) break;
-    var own = (await loadPacks(kid.file)).packs;
-    if (gone.some(function (id) { return id !== "mine" && own[id]; })) { who.set("edition", kid.id); who.set("extensionChecked", true); return kid; }
+    var own;
+    try { own = (await loadPacks(kid.file)).packs; } catch (e) { return ed; } // offline: try again next launch
+    if (gone.some(function (id) { return id !== "mine" && own[id]; })) {
+      who.set("edition", kid.id); who.set("extensionChecked", true);
+      homeScreenEdition(kid); // pickEdition already pointed the Home Screen address at the base
+      return kid;
+    }
   }
   who.set("extensionChecked", true);
   return ed;
@@ -1321,7 +1328,7 @@ function renderGrades() {
 }
 $("#editionSel").addEventListener("change", function (e) {
   if (e.target.value === EDITION.id) return;
-  who.set("edition", e.target.value);
+  who.set("edition", e.target.value); who.set("extensionChecked", true); // picked: no moving it
   reloadClean();
 });
 // Start over: clears this edition's progress and everything earned from it. Achievements,
@@ -1385,7 +1392,7 @@ function achState() {
         testWeek: PACKS[id].test ? testDays(id, PACKS[id].test, 7) : 0 };
     }),
     today: dayKey(Date.now()), earned: earned,
-    hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short,
+    hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short, grand: EDITION.base ? ":" + EDITION.id : "",
     secret: { listener: counts.listener, twofer: counts.twofer, shared: counts.shared, look: counts.look, peek: counts.peek, qwerty: counts.qwerty, weekend: counts.weekend, thanksgiving: counts.thanksgiving, winter: counts.winter, summer: counts.summer, words: wordsRight(), entrances: counts.entrances }
   };
 }
@@ -2158,8 +2165,10 @@ function renderSplit() {
   list.innerHTML = "";
   eds.forEach(function (ed) {
     var row = document.createElement("div"), head = document.createElement("span"), opts = document.createElement("div");
-    row.className = "split-row"; head.textContent = ed.name; opts.className = "opt";
-    opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", ed.name);
+    // A grade's data also covers the editions that extend it: name them all.
+    var label = EDITIONS.filter(function (e) { return savesWith(e) === ed; }).map(function (e) { return e.name; }).join(" / ");
+    row.className = "split-row"; head.textContent = label; opts.className = "opt";
+    opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", label);
     [["mine", mine], ["theirs", theirs]].forEach(function (o) {
       var lab = document.createElement("label"), r = noSpellHelp(document.createElement("input"));
       r.type = "radio"; r.name = "split-" + ed.id; r.value = o[0];

@@ -131,10 +131,13 @@ export function catalog(state) {
     var champs = real.filter(function (p) { return p.done >= p.total; }).length;
     var legends = real.filter(function (p) { return (p.firsts || 0) >= p.total; }).length;
     var where = state.edition ? " in " + state.edition : "";
-    out.push({ id: "grand:champion", icon: "👑", title: "Champion of Champions", detail: "Conquered every pack" + where, goal: real.length, have: champs,
+    // An edition that extends another shares its saved achievements but has more packs, so its
+    // grand ones are its own (state.grand: ":<edition id>"); the base's keep their plain ids.
+    var g = state.grand || "";
+    out.push({ id: "grand:champion" + g, icon: "👑", title: "Champion of Champions", detail: "Conquered every pack" + where, goal: real.length, have: champs,
       spoken: ["Champion of Champions!", "Conquered every pack"] });
     if (champs >= real.length) {
-      out.push({ id: "grand:legend", icon: "🌠", title: "Legend of Legends", detail: "Every pack" + where + ", first try, no misses", goal: real.length, have: legends,
+      out.push({ id: "grand:legend" + g, icon: "🌠", title: "Legend of Legends", detail: "Every pack" + where + ", first try, no misses", goal: real.length, have: legends,
         spoken: ["Legend of Legends!", "Every pack. Every word. First try."] });
     }
   }
