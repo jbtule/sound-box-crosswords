@@ -418,10 +418,8 @@
 <section class="sheet" id="shareSheet" hidden>
   <div class="panel share-panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="row" style="justify-content:space-between"><h2 id="shareTitle">Share Sound Box</h2><button class="ghost" id="shareClose" type="button">Done</button></div>
-    <div class="opt share-scope" id="shareScope" role="radiogroup" aria-label="What to share" hidden>
-      <label><input type="radio" name="shareScope" id="shareOne" value="one" checked> <span id="shareOneName">This grade</span> only</label>
-      <label><input type="radio" name="shareScope" id="shareAll" value="all"> All grades</label>
-    </div>
+    <!-- This class, this grade, or all grades: filled in by shareChoices() in app.js. -->
+    <div class="opt share-scope" id="shareScope" role="radiogroup" aria-label="What to share" hidden></div>
     <!-- Drawn by the qrcode library (loaded when this opens) for whichever link is chosen. -->
     <p class="help" id="shareScan" hidden>Scan with a phone camera to open it:</p>
     <div class="share-qr" id="shareQr" role="img" aria-label="QR code" hidden></div>
