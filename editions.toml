@@ -24,28 +24,44 @@
 # Listed in the order they're offered. `npm run check` validates every file listed here.
 
 [[edition]]
+id = "kinder-plain"
+name = "Kindergarten"
+short = "Kindergarten"
+view_of = "k"
+school = false
+
+# Each class's own edition (its school lists, then the grade's packs) keeps the id its kids
+# already play; the plain grade above it is a view of it.
+[[edition]]
 id = "k"
 name = "Kindergarten"
+class = "SA/J 26-27"
 short = "Kindergarten"
 file = "editions/kindergarten.toml"
 keyboard = "abc"
 sound_it_out = true
 
 [[edition]]
+id = "grade2-plain"
+name = "2nd grade"
+short = "2nd grade"
+view_of = "grade2-2026"
+school = false
+
+[[edition]]
 id = "grade2-2026"
 name = "2nd grade"
+class = "SA/N 26-27"
 short = "2nd grade"
 file = "editions/grade2.toml"
 
 [[edition]]
-id = "grade3-2026"
+id = "grade3-plain"
 name = "3rd grade"
 short = "3rd grade"
 view_of = "g3"
 school = false
 
-# A class's own: its school lists, then the 3rd grade packs. Its kids already play it, so the
-# id stays.
 [[edition]]
 id = "g3"
 name = "3rd grade"
