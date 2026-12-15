@@ -7,7 +7,7 @@
 #             from before editions). Never change it once in use. New ones are at least 8
 #             characters, descriptive enough never to clash: grade2-2026-room12.
 #   name      shown in the grade question and in Settings; can be long ("3rd grade, Room 12")
-#   class     optional, a class (abbreviated: SA/G/26/27): shown after the name where the
+#   class     optional, a class (abbreviated: SA/G 26-27): shown after the name where the
 #             edition is picked (the grade question, Settings), never on cards
 #   short     on achievement cards, shared cards and the 🏆 sheet, where space is tight and
 #             it tells grades apart (up to 16 characters; each edition's must differ, except
@@ -49,6 +49,6 @@ school = false
 [[edition]]
 id = "g3"
 name = "3rd grade"
-class = "SA/G/26/27"
+class = "SA/G 26-27"
 short = "3rd grade"
 file = "packs.toml"

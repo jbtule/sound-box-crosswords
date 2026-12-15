@@ -19,7 +19,7 @@ export function readPacks(text) {
 }
 
 // TOML text → [{ id, name, short, file, keyboard, soundItOut, base, noSchool }] in offer order.
-// `name` is what picking shows: the grade's name, then its optional class ("3rd grade SA/G/26/27");
+// `name` is what picking shows: the grade's name, then its optional class ("3rd grade SA/G 26-27");
 // cards show `short`, without the class.
 // An edition with view_of = "<id>" is another view of that one (`base`): the same packs file,
 // leaving out its school lists (school = false, `noSchool`), and it saves with the base (one
