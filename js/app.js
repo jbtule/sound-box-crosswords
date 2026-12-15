@@ -1328,10 +1328,17 @@ function renderGuessing() {
 function renderGrades() {
   var sel = $("#editionSel"); sel.innerHTML = "";
   $("#gradeSec").hidden = EDITIONS.length < 2;
-  EDITIONS.forEach(function (e) {
-    var o = document.createElement("option");
-    o.value = e.id; o.textContent = e.name;
-    sel.appendChild(o);
+  $("#classHelp").hidden = !EDITIONS.some(function (e) { return e.raw.class; });
+  // Grouped by grade, like the grade question: a grade with a class edition (an edition and its
+  // views, which save together) is a heading over its editions.
+  GRADES.forEach(function (g) {
+    var eds = EDITIONS.filter(function (e) { return savesWith(e) === g; }), into = sel;
+    if (eds.length > 1) { into = document.createElement("optgroup"); into.label = g.raw.name; sel.appendChild(into); }
+    eds.sort(function (a, b) { return !!a.raw.class - !!b.raw.class; }).forEach(function (e) { // the plain grade, then its classes
+      var o = document.createElement("option");
+      o.value = e.id; o.textContent = e.name;
+      into.appendChild(o);
+    });
   });
   sel.value = EDITION.id;
 }
