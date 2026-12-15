@@ -18,7 +18,9 @@ export function readPacks(text) {
   return { packs: packs, starter: data.custom ? data.custom.words.trim() : "" };
 }
 
-// TOML text → [{ id, name, file, keyboard, soundItOut, base, noSchool }] in offer order.
+// TOML text → [{ id, name, short, file, keyboard, soundItOut, base, noSchool }] in offer order.
+// `name` is what picking shows: the grade's name, then its optional class ("3rd grade SA/G/26/27");
+// cards show `short`, without the class.
 // An edition with view_of = "<id>" is another view of that one (`base`): the same packs file,
 // leaving out its school lists (school = false, `noSchool`), and it saves with the base (one
 // progress, set of achievements, collection, colors and settings for both; one sync record,
@@ -26,7 +28,8 @@ export function readPacks(text) {
 // edition (its school lists, then the grade's packs) can so have a plain grade beside it.
 export function readEditions(text) {
   var eds = (parse(text).edition || []).map(function (e) {
-    return { id: e.id, name: e.name, short: e.short || e.name, file: e.file, keyboard: e.keyboard || "qwerty", soundItOut: e.sound_it_out === true, raw: e };
+    var name = typeof e.class === "string" && e.class.trim() ? e.name + " " + e.class.trim() : e.name;
+    return { id: e.id, name: name, short: e.short || e.name, file: e.file, keyboard: e.keyboard || "qwerty", soundItOut: e.sound_it_out === true, raw: e };
   });
   eds.forEach(function (ed) {
     if (ed.raw.view_of === undefined) return;
