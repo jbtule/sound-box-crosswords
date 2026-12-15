@@ -114,23 +114,31 @@ try {
 }
 if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]");
 {
-  const edIds = new Set(), prefixes = new Set(), shorts = new Set();
+  const edIds = new Set(), prefixes = new Set(), shorts = new Map(), names = new Set();
   for (const ed of editions) {
     const at = `editions.toml (${ed.id || "?"})`;
     if (!ed.raw || typeof ed.raw.short !== "string" || !ed.raw.short.trim()) errors.push(`${at}: needs short = "..."`);
-    for (const f of ["id", "name", "file"]) if (typeof ed[f] !== "string" || !ed[f].trim()) errors.push(`${at}: needs ${f} = "..."`);
+    for (const f of ["id", "name", ...(ed.base ? [] : ["file"])]) if (typeof ed[f] !== "string" || !ed[f].trim()) errors.push(`${at}: needs ${f} = "..."`);
     if (ed.id && !/^[a-z0-9-]+$/.test(ed.id)) errors.push(`${at}: id should be lowercase letters, digits and dashes`);
     // New ids are descriptive enough never to clash (grade2-2026-room12); the first two
     // were short and can't change.
     if (ed.id && ed.id.length < 8 && !["k", "g3"].includes(ed.id)) errors.push(`${at}: id should be at least 8 characters, like grade2-2026-room12`);
     if (edIds.has(ed.id)) errors.push(`${at}: id is used twice`);
     if (typeof ed.short === "string" && ed.short.length > 16) errors.push(`${at}: short should be at most 16 characters (it goes on achievement cards)`);
-    if (shorts.has(ed.short)) errors.push(`${at}: short is used twice (it tells grades apart on cards)`);
-    shorts.add(ed.short);
+    // Cards tell grades apart by short; an edition and its views share one save, so may share it.
+    const family = (ed.base || ed).id;
+    if (shorts.has(ed.short) && shorts.get(ed.short) !== family) errors.push(`${at}: short is used twice (it tells grades apart on cards)`);
+    shorts.set(ed.short, family);
+    if (ed.raw && ed.raw.class !== undefined && (typeof ed.raw.class !== "string" || !ed.raw.class.trim() || ed.raw.class.length > 20)) errors.push(`${at}: class should be a short abbreviation (up to 20 characters)`);
+    if (names.has(ed.name)) errors.push(`${at}: name${ed.raw && ed.raw.class ? " with class" : ""} is used twice (picking couldn't tell them apart)`);
+    names.add(ed.name);
     if (ed.file && !existsSync(join(root, ed.file))) errors.push(`${at}: missing file ${ed.file}`);
     if (!["qwerty", "abc"].includes(ed.keyboard)) errors.push(`${at}: keyboard should be "qwerty" or "abc"`);
     if (ed.raw && ed.raw.sound_it_out !== undefined && typeof ed.raw.sound_it_out !== "boolean") errors.push(`${at}: sound_it_out should be true or false`);
-    if (ed.id && ed.file) {
+    if (ed.base && ["file", "keyboard", "sound_it_out"].some((k) => ed.raw[k] !== undefined)) errors.push(`${at}: takes file, keyboard and sound_it_out from the edition it's a view of; leave them off`);
+    if (ed.base && ed.raw.school !== false) errors.push(`${at}: a view_of edition needs school = false (otherwise it's the same as the one it views)`);
+    if (!ed.base && ed.raw.school !== undefined) errors.push(`${at}: school = false only goes with view_of`);
+    if (ed.id && ed.file && !ed.base) {
       const pre = storagePrefix(ed);
       if (prefixes.has(pre)) errors.push(`${at}: shares saved data (${pre}) with another edition`);
       prefixes.add(pre);
@@ -209,7 +217,7 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
 const lists = [];
 const textOk = new Set(); // packs with words_in_text = true
 for (const ed of editions) {
-  if (!ed.file || !existsSync(join(root, ed.file))) continue;
+  if (ed.base || !ed.file || !existsSync(join(root, ed.file))) continue; // a view's file is checked as its base's
   const file = ed.file;
   const tomlText = readFileSync(join(root, file), "utf8");
   let raw = { pack: [] }, packs = {}, starter = "";

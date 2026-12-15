@@ -228,7 +228,7 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
 - `styles.css`: all styles. Color tokens on `:root` with dark overrides at the top.
   `--cell` is the box color token; `--cell-size` is the box size set by `sizeBoard`.
 - **Editions** (`editions.toml`): one packs file per grade, e.g. Kindergarten
-  (`editions/kindergarten.toml`), 2nd grade (`editions/grade2.toml`) and 3rd grade (`packs.toml`). Each has a `name` (the grade question and Settings; can be long, e.g. a classroom) and a `short` (achievement cards, shared cards, the 🏆 sheet; up to 16 characters, unique). The first visit asks "Which
+  (`editions/kindergarten.toml`), 2nd grade (`editions/grade2.toml`) and 3rd grade (`packs.toml`), each a class's edition with the plain grade as a view of it. Each has a `name` (the grade question and Settings), an optional `class` (an abbreviated class, e.g. SA/G 26-27, shown after the name only where the edition is picked) and a `short` (achievement cards, shared cards, the 🏆 sheet; up to 16 characters, unique except between an edition and its views). The first visit asks "Which
   grade?" (`pickEdition` in `app.js`), unless there's progress from before editions (then
   `packs.toml`'s) or a `?edition=<id>` link; More → Edition (a dropdown above the tabs, since Settings and Stats are per edition) switches. A Home Screen
   app starts with empty storage, so the page's address (`?start=<id>`) and manifest
@@ -238,7 +238,15 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   edition keeps its own progress, achievements, collection, colors, Custom list and settings
   (letter pad, syllable colors, auto-speak, sound effects, quips, Custom pack on/off); an edition
   can set the letter pad default (`keyboard = "abc"`) and turn on Sound it out
-  (`sound_it_out = true`). The check, the audio build and the
+  (`sound_it_out = true`). An edition can be a view of another (`view_of = "<id>"` with
+  `school = false`): the same packs file without its school lists (`editionPacks` in `words.js`),
+  saving with it (`savesWith`; `storagePrefix` follows it), so both share progress, achievements,
+  collection, colors, settings and one sync record (under the base's id). Each grade is a class's
+  edition (`k` SA/J 26-27, `grade2-2026` SA/N 26-27, `g3` SA/G 26-27, ids their kids already play)
+  with the plain grade as its view (`kinder-plain`, `grade2-plain`, `grade3-plain`). A view's grand achievements get their own ids (fewer packs). `GRADES` in `app.js`
+  (`savedGrades`) is the editions with saved data of their own: storage upgrades, sync, Add a
+  player's split and Receive go through it, not `EDITIONS`; the audio build and the listen check
+  skip views. The check, the audio build and the
   listen check cover every edition. Never change an edition's `id` once in use.
 - `packs.toml`: the word packs, in display order (the 3rd grade edition; other editions'
   files use the same format). Each `[[pack]]` has `id` (saved progress

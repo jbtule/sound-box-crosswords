@@ -186,18 +186,21 @@ function appReady() {
   // of the page turns visible at once, until a scroll; nudge one, a pixel down and back.
   requestAnimationFrame(function () { window.scrollBy(0, 1); requestAnimationFrame(function () { window.scrollBy(0, -1); }); });
 }
-var PACKS, DEFAULT_CUSTOM, EDITIONS, EDITION;
+// EDITIONS: every edition offered; GRADES: the ones with saved data of their own (a view of
+// another edition saves with it: words.js readEditions).
+var PACKS, DEFAULT_CUSTOM, EDITIONS, GRADES, EDITION;
 try {
   // Imported here, not at the top: words.js pulls in the TOML parser from the CDN, and a
   // failed static import would stop this whole module before it could show Try again.
-  var { loadPacks, loadEditions, storagePrefix, PACK_KINDS } = await import("./words.js");
+  var { loadEditions, loadEditionPacks, storagePrefix, savesWith, savedGrades, PACK_KINDS } = await import("./words.js");
   EDITIONS = await loadEditions();
+  GRADES = savedGrades(EDITIONS);
   moveChime();
-  upgradeStorage(EDITIONS);
+  upgradeStorage(GRADES);
   loadProfiles();
   EDITION = await pickEdition(EDITIONS);
   PREFIX = gradePrefix(PROFILE, EDITION);
-  ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadPacks(EDITION.file));
+  ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
 } catch (e) {
   appReady();
   // A home-screen app has no reload button, so offer one.
@@ -215,7 +218,7 @@ function moveChime() {
   if (device.get("chimeMoved", false)) return;
   var was = (device.get("shared", {}) || {}).chime;
   if (was === undefined) was = (device.get("settings", {}) || {}).chime;
-  if (was !== undefined) EDITIONS.forEach(function (ed) {
+  if (was !== undefined) GRADES.forEach(function (ed) {
     var key = storagePrefix(ed) + "settings";
     try { var s = JSON.parse(localStorage.getItem(key)) || {}; s.chime = was; localStorage.setItem(key, JSON.stringify(s)); } catch (e) {}
   });
@@ -1365,7 +1368,7 @@ function achState() {
         testWeek: PACKS[id].test ? testDays(id, PACKS[id].test, 7) : 0 };
     }),
     today: dayKey(Date.now()), earned: earned,
-    hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short,
+    hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short, grand: EDITION.base ? ":" + EDITION.id : "",
     secret: { listener: counts.listener, twofer: counts.twofer, shared: counts.shared, look: counts.look, peek: counts.peek, qwerty: counts.qwerty, weekend: counts.weekend, thanksgiving: counts.thanksgiving, winter: counts.winter, summer: counts.summer, words: wordsRight(), entrances: counts.entrances }
   };
 }
@@ -1918,12 +1921,12 @@ function saveProfiles() { device.set("profiles", PROFILES); }
 function linkKey(id) { var k = whoOf(id).get("linkKey", null); return isKey(k) ? k : null; }
 function unlink(id) {
   try { localStorage.removeItem(profilePrefix(id) + "linkKey"); } catch (e) {}
-  EDITIONS.forEach(function (ed) { try { localStorage.removeItem(gradePrefix(id, ed) + "syncBase"); } catch (e) {} });
+  GRADES.forEach(function (ed) { try { localStorage.removeItem(gradePrefix(id, ed) + "syncBase"); } catch (e) {} });
 }
 function gradeStore(id, ed) { return storage(function () { return gradePrefix(id, ed); }); }
 // The grade being played lives in this page's variables, which are what gets saved; others
 // are read and written in storage. (Not while Receive is replacing this profile.)
-function isLive(id, ed) { return !receiving && id === PROFILE && ed.id === EDITION.id; }
+function isLive(id, ed) { return !receiving && id === PROFILE && ed === savesWith(EDITION); }
 function readGrade(id, ed) {
   if (isLive(id, ed)) return { progress: progress, log: log, counts: counts, days: days, achievements: earned, slips: slips, stars: stars, guessing: guessing, seenEntrances: store.get("seenEntrances", []), settings: settings, custom: store.get("custom", null) };
   var g = gradeStore(id, ed), d = {};
@@ -1968,7 +1971,7 @@ async function syncProfile(id) {
   // grades did sync.
   var failed = null, synced = 0;
   var serious = function (e) { return e && (e.big || e.newer) ? 1 : 2; };
-  for (var ed of EDITIONS) {
+  for (var ed of GRADES) {
     // The grade being played always syncs, even with no progress yet: then a player sent from a
     // brand-new device still has something saved (its settings) for the other device to link to.
     if (remote.indexOf(ed.id) < 0 && !hasData(id, ed) && !isLive(id, ed)) continue;
@@ -2127,7 +2130,7 @@ $("#goRecv").addEventListener("click", function () { linkView("Recv"); showScan(
 // linked player: syncing would bring the moved progress back.
 function splitEditions() {
   if (PROFILES.length > 1 || linkKey(PROFILE)) return [];
-  var eds = EDITIONS.filter(function (ed) { return hasData(PROFILE, ed); });
+  var eds = GRADES.filter(function (ed) { return hasData(PROFILE, ed); });
   return eds.length > 1 ? eds : [];
 }
 function renderSplit() {
@@ -2138,8 +2141,10 @@ function renderSplit() {
   list.innerHTML = "";
   eds.forEach(function (ed) {
     var row = document.createElement("div"), head = document.createElement("span"), opts = document.createElement("div");
-    row.className = "split-row"; head.textContent = ed.name; opts.className = "opt";
-    opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", ed.name);
+    // A grade's data also covers the editions that are views of it: name them all.
+    var label = EDITIONS.filter(function (e) { return savesWith(e) === ed; }).map(function (e) { return e.name; }).join(" / ");
+    row.className = "split-row"; head.textContent = label; opts.className = "opt";
+    opts.setAttribute("role", "radiogroup"); opts.setAttribute("aria-label", label);
     [["mine", mine], ["theirs", theirs]].forEach(function (o) {
       var lab = document.createElement("label"), r = noSpellHelp(document.createElement("input"));
       r.type = "radio"; r.name = "split-" + ed.id; r.value = o[0];
@@ -2187,9 +2192,9 @@ $("#addGo").addEventListener("click", function () {
   if (gone.length) {
     receiving = true; // read the grades from storage, not this page, and no syncing meanwhile
     gone.forEach(function (ed) { moveGrade(PROFILE, id, ed); });
-    whoOf(id).set("edition", (gone.find(function (ed) { return ed.id === EDITION.id; }) || gone[0]).id);
-    var kept = EDITIONS.find(function (ed) { return gone.indexOf(ed) < 0 && hasData(PROFILE, ed); });
-    if (gone.indexOf(EDITION) >= 0 && kept) who.set("edition", kept.id);
+    whoOf(id).set("edition", gone.indexOf(savesWith(EDITION)) >= 0 ? EDITION.id : gone[0].id);
+    var kept = GRADES.find(function (ed) { return gone.indexOf(ed) < 0 && hasData(PROFILE, ed); });
+    if (gone.indexOf(savesWith(EDITION)) >= 0 && kept) who.set("edition", kept.id);
   }
   device.set("profile", id);
   reloadClean();
@@ -2292,7 +2297,7 @@ function gotKey(key) {
   incoming = key;
   $("#recvScan").hidden = true; $("#receiveBox").hidden = false; $("#recvMsg").textContent = "";
   $("#receiveBox").classList.remove("arrive-in"); void $("#receiveBox").offsetWidth; $("#receiveBox").classList.add("arrive-in");
-  var mine = EDITIONS.some(function (ed) { return hasData(PROFILE, ed); });
+  var mine = GRADES.some(function (ed) { return hasData(PROFILE, ed); });
   $("#recvReplace").checked = !mine; $("#recvAdd").checked = mine;
   $("#recvWarn").textContent = mine ? "This device’s progress is replaced by theirs." : "Nothing is played here yet, so nothing is lost.";
   $("#recvName").value = "";
@@ -2348,8 +2353,8 @@ $("#recvGo").addEventListener("click", async function () {
   }
   whoOf(target).set("linkKey", key);
   try { await syncProfile(target); } catch (e) {} // otherwise it syncs at the next launch
-  var known = grades.filter(function (g) { return EDITIONS.some(function (ed) { return ed.id === g; }); });
-  whoOf(target).set("edition", known.indexOf(EDITION.id) >= 0 || !known.length ? EDITION.id : known[0]);
+  var known = grades.filter(function (g) { return GRADES.some(function (ed) { return ed.id === g; }); });
+  whoOf(target).set("edition", known.indexOf(savesWith(EDITION).id) >= 0 || !known.length ? EDITION.id : known[0]);
   device.set("profile", target);
   reloadClean();
 });
