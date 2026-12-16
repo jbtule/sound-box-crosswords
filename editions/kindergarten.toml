@@ -17,7 +17,7 @@ expect = 2            # high-frequency lists this school year
 id = "k-hfw"
 name = "High frequency words"
 group = "hf"
-chip = "List 1"
+chip = "Current"
 note = "Everyday words to know by heart. Listen to the sentence, then spell."
 words_in_text = true
 school = true
@@ -49,7 +49,7 @@ play "Let's play a game." ~"Tag, you're it!"
 id = "k-hfw-2"
 name = "High frequency words (future)"
 group = "hf"
-chip = "List 2"
+chip = "Future"
 note = "More everyday words to know by heart. Listen to the sentence, then spell."
 words_in_text = true
 school = true
