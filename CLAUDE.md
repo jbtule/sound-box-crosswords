@@ -256,7 +256,11 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   "School list.", and a hard pack's "Hard mode.": `PACK_KINDS` in `words.js`) or `hard = true` (a hard mode
   pack, any number per edition: its chip shows 🥋 and sits last, locked (dashed, 🔒, a toast on
   tap) until the edition's first Champion of another pack, Custom aside (`hardOpen`); named for its theme, never "Hard mode");
-  `[custom] words` is the starter "Custom" list. **Word list format** (packs and the custom list share it): one entry per
+  `[custom] words` is the starter "Custom" list. Optional `[[group]]`s (`id`, `name`) with a pack's
+  `group` and short `chip` label ("4") show the chips as labeled rows (`renderPacks` / `packChip`),
+  ungrouped packs last under "Practice"; a group's packs from the first past `test` date on fold
+  behind an "Earlier" chip (`foldedIn`, `earlierOpen`), the one being played aside; picking one
+  says its name, then the group's (`switchPack`; recorded by the audio build). **Word list format** (packs and the custom list share it): one entry per
   line, `syl-la-bles emoji`, e.g. `but-ter-fly 🦋`. Dashes mark syllables and drive the
   coloring and *Break it down*. Letters (plus apostrophes, e.g. `don't`; the
   player types the apostrophe into its own box with the pad's `'` key), 2–12 characters. `(how-it-sounds)` at the end, one part

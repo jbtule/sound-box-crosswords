@@ -48,6 +48,11 @@
 #   test = "2026-12-04"   optional, for school lists: the test date. The note says "Test: Fri,
 #               Dec 4." through that day, and playing the pack on 3 different days before it,
 #               one of them in the 7 days before, with every word done, earns Put In the Practice. Nothing changes after it.
+#   group = "test", chip = "4"   optional: puts the pack in a [[group]] (id, name; listed before
+#               the packs), shown as a labeled row of short chips: the group's name, then each
+#               pack's `chip` label. A group's packs with a past test date fold behind an "Earlier"
+#               chip. Packs without a group follow under "Practice". Picking one says its name,
+#               then the group's name, unless the name already says it.
 #   hard = true   optional: a hard mode pack, a real stretch for the grade. Its button gets 🥋
 #               and sits last; it opens once any other pack is finished (Champion), and
 #               finishing a puzzle in it earns Hard Mode. Name it for its theme, never "Hard mode".
@@ -57,9 +62,21 @@
 #
 # Run `npm run check` after editing; it catches typos and builds test puzzles.
 
+# Groups: labeled rows of short chips (a pack's `chip`), in this order, then the ungrouped packs
+# under "Practice". A pack's group = its id; picking it says its name, then the group's name.
+[[group]]
+id = "test"
+name = "Spelling test"
+
+[[group]]
+id = "hf"
+name = "High-frequency"
+
 [[pack]]
 id = "g3-2026-unit4"
 name = "Unit 4"
+group = "test"
+chip = "4"
 note = "3rd grade 2026 school words. A sound wave means listen, then spell."
 school = true
 test = "2026-12-16"
@@ -89,6 +106,8 @@ write "I write my name on my paper."
 [[pack]]
 id = "g3-2026-unit3"
 name = "Unit 3"
+group = "test"
+chip = "3"
 note = "3rd grade 2026 school words. A sound wave means listen, then spell."
 school = true
 test = "2026-11-13"
@@ -118,6 +137,8 @@ done "I am done with my homework." ~"Nope! I could spell forever."
 [[pack]]
 id = "g3-2026-unit2"
 name = "Unit 2"
+group = "test"
+chip = "2"
 note = "3rd grade 2026 school words. A sound wave means listen, then spell."
 school = true
 words = """
@@ -147,7 +168,9 @@ al-ways (all-ways) "I always brush my teeth before bed." ~"Always. Be. Spelling.
 # expected; white ones are for reading only, so left out). Newest unit first.
 [[pack]]
 id = "g3-2026-hf4"
-name = "Unit 4 sight words"
+name = "Unit 4 high-frequency"
+group = "hf"
+chip = "4"
 note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
 school = true
 words = """
@@ -186,7 +209,9 @@ old "My shoes are old."
 
 [[pack]]
 id = "g3-2026-hf3"
-name = "Unit 3 sight words"
+name = "Unit 3 high-frequency"
+group = "hf"
+chip = "3"
 note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
 school = true
 words = """
@@ -221,7 +246,9 @@ e-ven (eee-vin) "Four and six are even numbers." ~"Not odd at all."
 
 [[pack]]
 id = "g3-2026-hf2"
-name = "Unit 2 sight words"
+name = "Unit 2 high-frequency"
+group = "hf"
+chip = "2"
 note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
 school = true
 words = """
@@ -260,7 +287,9 @@ things "I put my things in my backpack."
 
 [[pack]]
 id = "g3-2026-hf1"
-name = "Unit 1 sight words"
+name = "Unit 1 high-frequency"
+group = "hf"
+chip = "1"
 note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
 school = true
 words = """

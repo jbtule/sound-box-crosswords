@@ -221,7 +221,7 @@ function appReady() {
 }
 // EDITIONS: every edition offered; GRADES: the ones with saved data of their own (a view of
 // another edition saves with it: words.js readEditions).
-var PACKS, DEFAULT_CUSTOM, EDITIONS, GRADES, EDITION;
+var PACKS, DEFAULT_CUSTOM, EDITIONS, GRADES, EDITION, GROUPS;
 try {
   // Imported here, not at the top: words.js pulls in the TOML parser from the CDN, and a
   // failed static import would stop this whole module before it could show Try again.
@@ -233,7 +233,7 @@ try {
   loadProfiles();
   EDITION = await pickEdition(EDITIONS);
   PREFIX = gradePrefix(PROFILE, EDITION);
-  ({ packs: PACKS, starter: DEFAULT_CUSTOM } = await loadEditionPacks(EDITION));
+  ({ packs: PACKS, starter: DEFAULT_CUSTOM, groups: GROUPS } = await loadEditionPacks(EDITION));
 } catch (e) {
   appReady();
   // A home-screen app has no reload button, so offer one.
@@ -1048,18 +1048,56 @@ board.addEventListener("click", function (e) {
 });
 
 /* ---------- packs + settings ---------- */
+// Groups whose earlier packs are shown (the "Earlier" chip), until the next launch.
+var earlierOpen = {};
+// A group's packs whose test is over: from its first pack with a past test date on (packs are
+// listed newest first), except the one being played. They fold behind an "Earlier" chip.
+function foldedIn(ids) {
+  var today = dayKey(Date.now()), at = ids.findIndex(function (id) { return PACKS[id].test && PACKS[id].test < today; });
+  return at < 0 ? [] : ids.slice(at).filter(function (id) { return id !== packId; });
+}
+// The pack chips: one plain row, or with groups (packs files' [[group]]), a labeled row per
+// group of short chips ("4"), past tests folded, then the ungrouped packs under "Practice".
 function renderPacks() {
   var wrap = $("#packs"); wrap.innerHTML = "";
-  packIds().forEach(function (id) {
+  var ids = packIds(), groups = (GROUPS || []).filter(function (g) { return ids.some(function (id) { return PACKS[id].group === g.id; }); });
+  if (!groups.length) ids.forEach(function (id) { wrap.appendChild(packChip(id, false)); });
+  var row = function (label, school) {
+    var r = document.createElement("div"), h = document.createElement("span");
+    r.className = "pack-row"; r.setAttribute("role", "group"); r.setAttribute("aria-label", label);
+    h.className = "pack-head"; h.textContent = (school ? "🏫 " : "") + label;
+    r.appendChild(h); wrap.appendChild(r);
+    return r;
+  };
+  groups.forEach(function (g) {
+    var mine = ids.filter(function (id) { return PACKS[id].group === g.id; }), folded = foldedIn(mine);
+    var r = row(g.name, mine.every(function (id) { return PACKS[id].school; }));
+    mine.forEach(function (id) { if (earlierOpen[g.id] || folded.indexOf(id) < 0) r.appendChild(packChip(id, true)); });
+    if (folded.length) {
+      var e = document.createElement("button");
+      e.type = "button"; e.className = "chip earlier"; e.setAttribute("aria-expanded", earlierOpen[g.id] ? "true" : "false");
+      e.textContent = earlierOpen[g.id] ? "Fewer" : "Earlier (" + folded.length + ")";
+      e.addEventListener("click", function () { earlierOpen[g.id] = !earlierOpen[g.id]; renderPacks(); });
+      r.appendChild(e);
+    }
+  });
+  var rest = ids.filter(function (id) { return !PACKS[id].group; });
+  if (groups.length && rest.length) { var r = row("Practice", false); rest.forEach(function (id) { r.appendChild(packChip(id, false)); }); }
+  $("#packNote").textContent = PACKS[packId].note + testLine(PACKS[packId].test);
+  renderProgress();
+}
+function packChip(id, short) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "chip";
+    b.type = "button"; b.className = "chip" + (short ? " short" : "");
     b.setAttribute("aria-pressed", id === packId ? "true" : "false");
     // 🏫: the school's own list (school = true in its packs file), not one of the app's phonics packs.
     // 🥋: a hard mode pack (hard = true), locked until a first everyday pack's Champion.
+    // A short chip (in a group's row) shows its `chip` label; the row's heading has the 🏫.
     var locked = isHard(id) && !hardOpen();
-    b.innerHTML = (PACKS[id].school ? '<span class="school" role="img" aria-label="From school">🏫</span> ' : "") +
+    if (short) b.setAttribute("aria-label", PACKS[id].name);
+    b.innerHTML = (PACKS[id].school && !short ? '<span class="school" role="img" aria-label="From school">🏫</span> ' : "") +
       (isHard(id) ? '<span class="hard" role="img" aria-label="Hard mode">🥋</span> ' : "") +
-      PACKS[id].name + (locked ? ' <span class="lock" role="img" aria-label="Locked">🔒</span>' : "") +
+      (short ? PACKS[id].chip || PACKS[id].name : PACKS[id].name) + (locked ? ' <span class="lock" role="img" aria-label="Locked">🔒</span>' : "") +
       (stars[id] ? ' <span class="n">⭐' + stars[id] + "</span>" : "");
     if (locked) b.classList.add("locked");
     b.addEventListener("click", function () {
@@ -1069,10 +1107,7 @@ function renderPacks() {
       if (P && !finished && played()) { askSwitch(id, b); return; }
       switchPack(id);
     });
-    wrap.appendChild(b);
-  });
-  $("#packNote").textContent = PACKS[packId].note + testLine(PACKS[packId].test);
-  renderProgress();
+    return b;
 }
 function switchPack(id) {
   packId = id; store.set("pack", id); recent = [];
@@ -1081,7 +1116,10 @@ function switchPack(id) {
   // ("School list.", "Hard mode."). The first word follows.
   if (settings.speakSel) {
     say("p", PACKS[id].name, 0.95, true);
-    if (PACKS[id].school) say("p", PACK_KINDS.school, 0.95);
+    // A grouped pack says its group ("Spelling test."), unless its name already does.
+    var grp = PACKS[id].group && (GROUPS || []).find(function (g) { return g.id === PACKS[id].group; });
+    if (grp) { if (PACKS[id].name.toLowerCase().indexOf(grp.name.toLowerCase()) < 0) say("p", grp.name + ".", 0.95); }
+    else if (PACKS[id].school) say("p", PACK_KINDS.school, 0.95);
     if (PACKS[id].hard) say("p", PACK_KINDS.hard, 0.95);
   }
   entranceCause = "pack"; renderPacks(); startNewPuzzle();

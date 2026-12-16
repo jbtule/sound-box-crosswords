@@ -92,6 +92,12 @@ h1 span { color: var(--accent); }
 .chip .n { font-size: 0.74rem; opacity: 0.8; font-variant-numeric: tabular-nums; }
 .chip.locked { border-style: dashed; color: var(--muted); background: transparent; } /* a hard mode pack (🥋) before its unlock */
 .chip .lock { font-size: 0.74rem; }
+/* Grouped packs ([[group]] in a packs file): a labeled row per group, short chips ("4"). */
+.packs:has(.pack-row) { flex-direction: column; gap: 8px; }
+.pack-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pack-head { flex: 0 0 auto; min-width: 7.2em; font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.chip.short { min-width: 44px; justify-content: center; }
+.chip.earlier { background: transparent; border-style: dashed; color: var(--muted); }
 .note { margin: -4px 0 0; color: var(--muted); font-size: 0.9rem; }
 .progress { display: flex; align-items: center; gap: 10px; margin-top: -6px; color: var(--muted); font-size: 0.8rem; }
 .progress .track { flex: 1; max-width: 220px; height: 6px; border-radius: 999px; background: var(--key-edge); overflow: hidden; }
