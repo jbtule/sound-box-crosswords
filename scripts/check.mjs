@@ -181,12 +181,12 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
   const { catalog, spokenLines } = await import("../js/achievements.js");
   const packs = ["Blends", "Bossy R", "Two Beats", "Three Beats", "Unit 1"].map((name, i) => ({ id: "p" + i, name, done: 5, total: 5, firsts: 5 }))
     .concat({ id: "u", name: "Unit 9", done: 5, total: 5, firsts: 5, test: "2999-01-01", testDays: 9 }, { id: "mine", name: "Custom", done: 3, total: 3, firsts: 3 }, { id: "h", name: "Long Words", done: 5, total: 5, firsts: 5, hard: true });
-  const lines = new Set(spokenLines(packs, [10]));
+  const lines = new Set(spokenLines(packs, [10, { theme: "signal", name: "High-frequency", expect: 2, words: 35 }]));
   const all = { listener: 1e6, twofer: 1e6, shared: 1e6, look: 1e6, peek: 1e6, words: 1e6, qwerty: 1e6, weekend: 1e6, thanksgiving: 1e6, winter: 1e6, summer: 1e6 };
-  const big = { packs, tune: [{ id: "hf", name: "High-frequency", expect: 10, cleared: 10 }], hard: 1e6, clean: 1e6, comeback: 1e6, days: Array.from({ length: 1000 }, (_, i) => "d" + i), edition: "3rd grade", secret: all };
+  const big = { packs, tune: [{ id: "hf", name: "High-frequency", expect: 10, cleared: 10 }, { id: "khf", theme: "signal", name: "High-frequency", expect: 2, words: 35, wordsDone: 35, cleared: 2 }], hard: 1e6, clean: 1e6, comeback: 1e6, days: Array.from({ length: 1000 }, (_, i) => "d" + i), edition: "3rd grade", secret: all };
   const { spokenParts } = await import("../js/achievements.js");
   const shown = catalog(big);
-  for (const id of ["grand:champion", "grand:legend", "freq:hf:1", "freq:hf:10", "secret:listener", "hard:mode", "pack:h", "loading:p0", "practice:u"]) if (!shown.some((a) => a.id === id)) errors.push(`scripts/check.mjs: catalog() no longer lists ${id}; update this check`);
+  for (const id of ["grand:champion", "grand:legend", "freq:hf:1", "freq:hf:10", "signal:khf:10", "signal:khf:90", "signal:khf:all", "secret:listener", "hard:mode", "pack:h", "loading:p0", "practice:u"]) if (!shown.some((a) => a.id === id)) errors.push(`scripts/check.mjs: catalog() no longer lists ${id}; update this check`);
   for (const a of shown) {
     for (const t of spokenParts(a)) if (!lines.has(t)) errors.push(`js/achievements.js: spokenLines() is missing "${t}"`);
   }
@@ -232,6 +232,9 @@ for (const ed of editions) {
   const tag = file === "packs.toml" ? "" : ed.id + "/";
   for (const g of raw.group || []) {
     if (typeof g.id !== "string" || typeof g.name !== "string" || !g.name.trim()) errors.push(`${file}: each [[group]] needs id and name`);
+    if (g.theme !== undefined && !["frequency", "signal"].includes(g.theme)) errors.push(`${file}: group "${g.id}" theme should be "frequency" or "signal"`);
+    if (g.theme !== undefined && !(Number.isInteger(g.expect) && g.expect > 0)) errors.push(`${file}: group "${g.id}" with a theme needs expect = <lists this year>`);
+    if (g.theme === "frequency" && g.expect < 5) errors.push(`${file}: group "${g.id}": Tuning In is for 5 or more lists; use theme = "signal" (Radio Rookie) for fewer`);
     else if (!(raw.pack || []).some((p) => p.group === g.id)) errors.push(`${file}: group "${g.id}" has no packs`);
   }
   for (const [i, p] of (raw.pack || []).entries()) {

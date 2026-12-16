@@ -38,7 +38,8 @@ export function mountTester(app) {
   bar.querySelector("#tryPlay").addEventListener("click", function () { app.replay(); });
   var tune = bar.querySelector("#tryTune");
   for (var i = 1; i <= 10; i++) { var o = document.createElement("option"); o.value = i; o.textContent = (i < 10 ? "Tuning In " : "High Frequency ") + i + "/10"; tune.appendChild(o); }
-  tune.addEventListener("change", function () { if (tune.value) app.tune(Number(tune.value)); tune.value = ""; });
+  for (var j = 0; j < 10; j++) { var so = document.createElement("option"); so.value = "s" + j; so.textContent = (j < 9 ? "Radio Rookie " + (j + 1) * 10 + "%" : "Loud and Clear") + " (K)"; tune.appendChild(so); }
+  tune.addEventListener("change", function () { var v = tune.value; tune.value = ""; if (!v) return; if (v[0] === "s") app.signal(Number(v.slice(1))); else app.tune(Number(v)); });
   bar.querySelector("#tryShape").addEventListener("click", function () { app.newShape(); });
   bar.querySelector("#tryRate").addEventListener("change", function () { app.replay(); });
   bar.querySelector("#tryReload").addEventListener("click", function () { location.reload(); });

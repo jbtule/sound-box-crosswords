@@ -123,6 +123,62 @@ export function powerDown(fade) {
   } catch (e) {}
 }
 
+// Radio Rookie (Kindergarten's lighter track, step n of count): a theremin playing a phrase that
+// grows a little each step, over soft chords (I, IV, V), and Loud and Clear plays all of it, home
+// onto a held major chord. The theremin: a sine with a soft octave that swoops into its first note,
+// glides between notes, and swells its vibrato on the held ones. Resolves when done, like sparkle().
+var PHRASE = [[67, "I"], [72, "I"], [76, "IV"], [74, "IV"], [79, "V"], [77, "V"], [76, "I"], [72, "I"]];
+var PAD = { I: [48, 55, 64], IV: [53, 60, 69], V: [55, 62, 71] };
+export function theremin(n, count) {
+  var last = n >= count, k = count > 1 ? (n - 1) / (count - 1) : 1;
+  var notes = last ? PHRASE.length : Math.max(2, Math.round(2 + k * (PHRASE.length - 3))), step = 0.3;
+  var hold = last ? 1.3 : 0.7, end = 0.15 + notes * step + hold;
+  play(function (t) {
+    var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+    var lp = ctx.createBiquadFilter(), env = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 2600;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.085, t + 0.14);
+    env.gain.setValueAtTime(0.085, t + end - 0.5); env.gain.linearRampToValueAtTime(0.0001, t + end);
+    lfo.frequency.value = 5.5; depth.gain.setValueAtTime(6, t);
+    lfo.connect(depth); lp.connect(env).connect(out);
+    var at = function (i) { return t + 0.15 + i * step; };
+    [[1, 1], [2, 0.16]].forEach(function (h) {
+      var osc = ctx.createOscillator(), g = ctx.createGain(), f = osc.frequency;
+      osc.type = "sine"; g.gain.value = h[1];
+      f.setValueAtTime(hz(PHRASE[0][0] - 7) * h[0], t); // the swoop up into the first note
+      for (var i = 0; i < notes; i++) f.setTargetAtTime(hz(PHRASE[i][0]) * h[0], at(i), i ? 0.045 : 0.06); // glides
+      depth.connect(osc.detune);
+      osc.connect(g).connect(lp); osc.start(t); osc.stop(t + end + 0.05);
+    });
+    for (var i = 0; i < notes; i++) { // vibrato swells on each note, most on the last
+      depth.gain.setValueAtTime(6, at(i)); depth.gain.linearRampToValueAtTime(i === notes - 1 ? 34 : 18, at(i) + (i === notes - 1 ? 0.6 : step * 0.9));
+    }
+    lfo.start(t); lfo.stop(t + end + 0.05);
+    // The chords under it: a soft pad, changing with the phrase's harmony.
+    var cur = null;
+    for (var j = 0; j <= notes; j++) {
+      var ch = j < notes ? PHRASE[j][1] : null;
+      if (ch === cur) continue;
+      var from = j ? at(j) : t + 0.1;
+      if (cur) padNotes(PAD[cur], chordStart, from + 0.05, 0.018);
+      cur = ch; var chordStart = from;
+    }
+    if (cur) padNotes(PAD[cur], chordStart, t + end, 0.018);
+    if (last) [60, 64, 67, 72].forEach(function (m) { note(m + 12, at(notes - 1), BELL, 0.03, 1.6, true); }); // home
+  });
+  return new Promise(function (r) { setTimeout(r, ctx ? end * 1000 : 0); });
+}
+// A soft chord from t0 to t1: sines that swell in and fade out.
+function padNotes(notes, t0, t1, level) {
+  notes.forEach(function (m) {
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "triangle"; osc.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(level, t0 + 0.15);
+    g.gain.setValueAtTime(level, Math.max(t0 + 0.15, t1 - 0.2)); g.gain.linearRampToValueAtTime(0.0001, t1);
+    osc.connect(g).connect(out); osc.start(t0); osc.stop(t1 + 0.05);
+  });
+}
+
 // A soft sustained shimmer under a chord: two slightly detuned sines per note, swelling in and out.
 function pad(notes, t, dur) {
   notes.forEach(function (m) {

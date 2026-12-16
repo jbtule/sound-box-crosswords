@@ -127,7 +127,8 @@ export function planClips() {
   // edition's packs.
   for (const ed of savedGrades(readEditions(readFileSync(join(root, "editions.toml"), "utf8")))) {
     const { packs, groups } = readPacks(readFileSync(join(root, ed.file), "utf8"));
-    spokenLines(Object.entries(packs).map(([id, p]) => ({ id, name: p.name })), groups.filter((g) => g.theme === "frequency").map((g) => g.expect)).forEach((t) => add("p", t));
+    spokenLines(Object.entries(packs).map(([id, p]) => ({ id, name: p.name })), groups.filter((g) => g.theme === "frequency" || g.theme === "signal").map((g) => ({ theme: g.theme, name: g.name, expect: g.expect,
+      words: Object.values(packs).filter((p) => p.group === g.id).reduce((n, p) => n + parseList(p.list).length, 0) }))).forEach((t) => add("p", t));
     groups.forEach((g) => add("p", g.name + ".")); // said after a grouped pack's name (switchPack)
   }
   // Every Sound it out sound, whether or not a word uses it yet (the listen check plays them all).

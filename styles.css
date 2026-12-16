@@ -3,6 +3,8 @@
   /* Tuning In's spectrum, one color per tenth (red to violet); vivid enough on light and dark. */
   --spec-1: #ef4444; --spec-2: #f97316; --spec-3: #f59e0b; --spec-4: #eab308; --spec-5: #84cc16;
   --spec-6: #22c55e; --spec-7: #14b8a6; --spec-8: #0ea5e9; --spec-9: #6366f1; --spec-10: #a855f7;
+  /* Radio Rookie's oscilloscope: a dark screen with a glowing trace, in light and dark alike. */
+  --scope-bg: #0c2a26; --scope-edge: #1d4a43; --scope-grid: #17423b; --scope-line: #5eead4;
   --bg: #e9f0f7;
   --grid-line: rgba(70, 110, 160, 0.09);
   --ink: #1b2a41;
@@ -194,6 +196,13 @@ html.standalone { touch-action: pan-x pan-y; }
   -webkit-box-reflect: below 3px linear-gradient(transparent 50%, rgba(0, 0, 0, 0.3)); }
 .freq-graph span { flex: 0 1 16px; height: calc(var(--h) * 1%); border-radius: 6px 6px 2px 2px; background: var(--c); box-shadow: inset 0 -12px 10px -8px rgba(0, 0, 0, 0.25); transform-origin: bottom; transform: scaleY(0.08); }
 .freq.go .freq-graph span { transform: none; animation: freq-tune var(--rise) ease-out var(--d) both; } /* rises with the power-up */
+/* Radio Rookie (.lite): an oscilloscope (freqScope in app.js), not the bars or a percent. */
+.freq.lite .freq-graph, .freq.lite .freq-pct { display: none; }
+.freq-scope { width: min(240px, 90%); height: auto; display: block; margin: 4px auto 8px; overflow: visible; }
+.freq-scope .screen { fill: var(--scope-bg); stroke: var(--scope-edge); stroke-width: 3; }
+.freq-scope .grid line { stroke: var(--scope-grid); stroke-width: 1; }
+.freq-scope .trace { fill: none; stroke: var(--scope-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--scope-line)); }
+.freq-scope.clear .trace { stroke: url(#scopeRainbow); stroke-width: 3.5; filter: drop-shadow(0 0 5px var(--spec-8)); }
 .freq-graph span.off { background: var(--key-edge); box-shadow: none; }
 .freq-graph span.new { box-shadow: 0 0 14px var(--c); }
 .freq-wave { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: none; }
