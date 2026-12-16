@@ -1718,8 +1718,12 @@ function hearAward() {
   var a = awardQueue[awardIndex];
   if (!a) return;
   stopSpeech();
+  powerDown(0.3);
   say("p", "Achievement!");
+  // Tuning In plays its power-up here too, its words over the plateau.
+  if (a.freq && settings.chime) sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
   sayAchievement(a);
+  if (a.freq && settings.chime) sayAfter(function () { powerDown(); });
 }
 // The card read aloud, line by line ("Champion!" "Unit 3." "Cleared every word in this pack.").
 function sayAchievement(a) {
