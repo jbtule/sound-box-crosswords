@@ -404,7 +404,12 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   school year), one step per unit cleared (its Champion), "30% tuned in: 3 of 10 …", and every unit is
   High Frequency 📡; its card shows the units as a frequency graph (`freqGraph`, also on the share card)
   and plays `tuneIn` (`chime.js`: a dial tuning in, then IV–I chords, the top note climbing per unit;
-  IV–V–I at the end) instead of the sparkle, after "New achievement!"; the picture waits for it and moves with it (`freqGo`, `tuneRise`: the bars rise and the percent counts over the climb, the pulses start on the plateau). `?backstage`'s 📻 Card… previews any step.
+  IV–V–I at the end) instead of the sparkle, after "New achievement!"; the picture waits for it and moves with it (`freqGo`, `tuneRise`: the bars rise and the percent counts over the climb, the pulses start on the plateau). `?backstage`'s 📻 Card… previews any step. Radio Rookie 📻 / Loud and Clear 🎧 (`signalItem`): the lighter
+  track, for a group with `theme = "signal"` (Kindergarten's high-frequency lists), so a 3rd grader
+  gains nothing from switching grades to see Tuning In's payoff; with fewer than 5 lists expected it
+  counts words (a step every 5), else lists; still bars, no percent, and a theremin finding its note
+  (`theremin` in `chime.js`) in place of the sparkle. Several steps of one track earned at once show
+  only the latest card (`track`, in `showAwards`).
   Champion of Champions and then Legend of Legends: every pack's Champion / Legend, in grades
   with at least 5 packs (Custom and hard packs don't count). Hard Mode 🥋 (`HARD`, listed in
   grades with a hard pack): a puzzle finished in one (`counts.hard`); its card, and a hard pack's

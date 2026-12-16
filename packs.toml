@@ -74,7 +74,7 @@ name = "Spelling test"
 [[group]]
 id = "hf"
 name = "High-frequency"
-theme = "frequency"   # earns Tuning In, one step per unit cleared
+theme = "frequency"   # earns Tuning In, one step per unit cleared ("signal": Radio Rookie, the lighter one)
 expect = 10           # units this school year (the benchmark sheet runs to Unit 10)
 
 [[pack]]

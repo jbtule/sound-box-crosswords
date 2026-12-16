@@ -5,9 +5,19 @@
 #
 # Run `npm run check` after editing.
 
+# The high-frequency lists: a row of their own (packs.toml explains groups), and Radio Rookie,
+# the lighter frequency track (fewer than 5 lists, so it counts words: a step every 5).
+[[group]]
+id = "hf"
+name = "High-frequency"
+theme = "signal"
+expect = 2            # high-frequency lists this school year
+
 [[pack]]
 id = "k-hfw"
 name = "High frequency words"
+group = "hf"
+chip = "List 1"
 note = "Everyday words to know by heart. Listen to the sentence, then spell."
 words_in_text = true
 school = true
@@ -38,6 +48,8 @@ play "Let's play a game." ~"Tag, you're it!"
 [[pack]]
 id = "k-hfw-2"
 name = "High frequency words (future)"
+group = "hf"
+chip = "List 2"
 note = "More everyday words to know by heart. Listen to the sentence, then spell."
 words_in_text = true
 school = true

@@ -48,8 +48,28 @@ export function tuneItem(t, n) {
   var last = n >= t.expect, pct = tunePct(n, t.expect);
   return { id: "freq:" + t.id + ":" + n, icon: last ? TUNE.last.icon : TUNE.icon, title: last ? TUNE.last.title : TUNE.title,
     detail: last ? "Every " + t.name.toLowerCase() + " unit, 100% tuned in" : pct + "% tuned in: " + n + " of " + t.expect + " " + t.name.toLowerCase() + " units",
-    goal: n, have: t.cleared, freq: { n: n, expect: t.expect },
+    goal: n, have: t.cleared, freq: { n: n, expect: t.expect }, track: "freq:" + t.id,
     spoken: last ? [TUNE.last.title + "!", "Every unit, all tuned in"] : [TUNE.title + "!", pct + " percent tuned in"] };
+}
+
+// Radio Rookie: the lighter track, for a group with theme = "signal" (Kindergarten's high-frequency
+// words), so it never shows 3rd grade's Tuning In or its payoff. With fewer than 5 lists expected
+// (`expect`) it counts words, a step every 5 (state.tune's `words`, `wordsDone`); otherwise lists
+// cleared. Each step is Radio Rookie, the last Loud and Clear. Its card: still bars (`freq.lite`) and a
+// theremin finding its note (chime.js theremin), no percent.
+var SIGNAL = { icon: "📻", title: "Radio Rookie", last: { icon: "🎧", title: "Loud and Clear" } };
+function signalGoals(t) {
+  if (t.expect >= 5) { for (var g = [], n = 1; n <= t.expect; n++) g.push(n); return g; }
+  for (var w = [], k = 5; k < t.words; k += 5) w.push(k);
+  return w.concat(t.words > 0 ? [t.words] : []);
+}
+export function signalItem(t, i) {
+  var goals = signalGoals(t), goal = goals[i], last = i === goals.length - 1, byWords = t.expect < 5;
+  var nm = t.name.toLowerCase(), unit = byWords ? "words" : "lists";
+  return { id: "signal:" + t.id + ":" + (last ? "all" : goal), icon: last ? SIGNAL.last.icon : SIGNAL.icon, title: last ? SIGNAL.last.title : SIGNAL.title,
+    detail: last ? "Every " + nm + " " + unit.slice(0, -1) : goal + " of " + goals[goals.length - 1] + " " + nm + " " + unit,
+    goal: goal, have: byWords ? t.wordsDone : t.cleared, freq: { n: i + 1, expect: goals.length, lite: true }, track: "signal:" + t.id,
+    spoken: last ? [SIGNAL.last.title + "!", "Every " + unit.slice(0, -1) + ", loud and clear"] : [SIGNAL.title + "!", goal + " " + nm + " " + unit] };
 }
 
 // Secret achievements: shown as ??? in the 🏆 sheet until earned, and their card says
@@ -157,6 +177,11 @@ export function catalog(state) {
   }
   // Tuning In (state.tune: [{ id, name, expect, cleared }]): each step up to the next one not met.
   (state.tune || []).forEach(function (t) {
+    if (t.theme === "signal") {
+      var goals = signalGoals(t);
+      for (var i = 0; i < goals.length; i++) { var s = signalItem(t, i); out.push(s); if (s.have < s.goal) break; }
+      return;
+    }
     for (var n = 1; n <= t.expect; n++) { out.push(tuneItem(t, n)); if (t.cleared < n) break; }
   });
   if (state.packs.some(function (p) { return p.hard; })) {
@@ -200,8 +225,15 @@ export function spokenLines(packs, tunes) {
   });
   SECRETS.forEach(function (x) { out.push(x.title + "!", x.detail); });
   out.push(HARD.title + "!", HARD.detail);
-  (tunes || []).forEach(function (expect) {
-    for (var n = 1; n <= expect; n++) spokenParts(tuneItem({ id: "", name: "", expect: expect, cleared: 0 }, n)).forEach(function (l) { out.push(l); });
+  // Tuning In and Radio Rookie: tunes, [{ theme, name, expect, words }] (a number: a frequency track's expect).
+  (tunes || []).forEach(function (t) {
+    if (typeof t === "number") t = { theme: "frequency", expect: t };
+    if (t.theme === "signal") {
+      var base = { id: "", name: t.name, expect: t.expect, words: t.words, wordsDone: 0, cleared: 0 };
+      signalGoals(base).forEach(function (g, i) { spokenParts(signalItem(base, i)).forEach(function (l) { out.push(l); }); });
+      return;
+    }
+    for (var n = 1; n <= t.expect; n++) spokenParts(tuneItem({ id: "", name: "", expect: t.expect, cleared: 0 }, n)).forEach(function (l) { out.push(l); });
   });
   return out.filter(function (x, i) { return out.indexOf(x) === i; });
 }

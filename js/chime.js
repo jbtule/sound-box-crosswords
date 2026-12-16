@@ -123,6 +123,40 @@ export function powerDown(fade) {
   } catch (e) {}
 }
 
+// Radio Rookie (Kindergarten's lighter track, step n of count): a theremin finding its note. A
+// sine (with a soft octave) wanders up and down around the note, the swings and the vibrato
+// narrowing until it settles, a little higher each step. Loud and Clear: it settles, then glides
+// up a fifth and holds. Resolves when done, like sparkle().
+export function theremin(n, count) {
+  var last = n >= count, k = count > 1 ? (n - 1) / (count - 1) : 1;
+  var target = 440 * Math.pow(2, (67 + Math.round(k * 7) - 69) / 12), settle = 1.1, end = last ? 2.3 : 1.6;
+  play(function (t) {
+    var curve = new Float32Array(96);
+    for (var i = 0; i < curve.length; i++) { // searching: swings that shrink to nothing
+      var x = i / (curve.length - 1), swing = 0.55 * Math.pow(1 - x, 1.6);
+      curve[i] = target * Math.pow(2, swing * Math.sin(x * 2 * Math.PI * 2.6) - 0.35 * (1 - x));
+    }
+    var lp = ctx.createBiquadFilter(), env = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 2400;
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.09, t + 0.12);
+    env.gain.setValueAtTime(0.09, t + end - 0.45); env.gain.linearRampToValueAtTime(0.0001, t + end);
+    lfo.frequency.value = 6; depth.gain.setValueAtTime(45, t); depth.gain.linearRampToValueAtTime(8, t + settle); // vibrato, in cents, narrowing
+    lfo.connect(depth);
+    lp.connect(env).connect(out);
+    [[1, 1], [2, 0.18]].forEach(function (h) {
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine"; g.gain.value = h[1];
+      var c = h[0] === 1 ? curve : curve.map(function (f) { return f * 2; });
+      osc.frequency.setValueCurveAtTime(c, t, settle);
+      if (last) { osc.frequency.setValueAtTime(target * h[0], t + settle + 0.25); osc.frequency.exponentialRampToValueAtTime(target * h[0] * 1.5, t + settle + 0.55); }
+      depth.connect(osc.detune);
+      osc.connect(g).connect(lp); osc.start(t); osc.stop(t + end + 0.05);
+    });
+    lfo.start(t); lfo.stop(t + end + 0.05);
+  });
+  return new Promise(function (r) { setTimeout(r, ctx ? end * 1000 : 0); });
+}
+
 // A soft sustained shimmer under a chord: two slightly detuned sines per note, swelling in and out.
 function pad(notes, t, dur) {
   notes.forEach(function (m) {
