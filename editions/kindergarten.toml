@@ -156,11 +156,11 @@ id = "k-middle-sounds"
 name = "Middle sounds"
 note = "Only the middle sound changes. Listen closely to the middle!"
 words = """
-cap 🧢 {c a p}
+cap 🧢 {c a p} ~"Backwards is cooler."
 cup ☕ {c u p}
-pan 🍳 {p a n}
+pan 🍳 {p a n} ~"Pancakes, please!"
 pen 🖊️ {p e n}
-pin "Use a pin to hold the paper up." {p i n}
+pin "Use a pin to hold the paper up." {p i n} ~"Pointy! Careful!"
 hot 🥵 "The soup is too hot to eat." {h o t}
 hut 🛖 "We slept in a little hut." {h u t}
 net 🥅 "The ball went in the net." {n e t}
