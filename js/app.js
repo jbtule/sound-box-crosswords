@@ -1644,7 +1644,7 @@ function showAward(first) {
   powerDown(0.3); // a Tuning In card's sound, if one was playing
   if (!awardFrom) {
     if (!first) stopSpeech();
-    if (a.freq && settings.chime) {
+    if (a.freq && !a.freq.lite && settings.chime) {
       // Tuning In: "New achievement!", then the power-up, then its words over the plateau it holds.
       say("p", kicker);
       sayAfter(function () { freqGo(); return tuneIn(a.freq.n, a.freq.expect); }); // the picture moves with it
@@ -1684,27 +1684,47 @@ function showAward(first) {
 // It moves with the power-up sound: the bars rise and the percent counts over its climb
 // (tuneRise), the pulses start on its plateau. With `wait`, it holds still until freqGo() (called
 // as the sound starts); otherwise it goes at once.
-var pctTimer = 0, freqTimer = 0, freqLate = 0, freqGo = function () {};
+var pctTimer = 0, freqTimer = 0, freqLate = 0, scopeTimer = 0, freqGo = function () {};
+// Radio Rookie's oscilloscope: a small screen whose trace starts noisy and settles into a clean wave
+// as the theremin finds its notes (about 1.2 s), then keeps drifting while the card shows. More
+// cycles each step; Loud and Clear's trace is a rainbow. Still and clean with reduced motion.
+function freqScope(box, f) {
+  var W = 220, H = 84, k = f.expect > 1 ? (f.n - 1) / (f.expect - 1) : 1, last = f.n >= f.expect;
+  var cycles = 1.5 + 3 * k, grid = "";
+  for (var gx = 22; gx < W; gx += 22) grid += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + H + '"/>';
+  for (var gy = 21; gy < H; gy += 21) grid += '<line x1="0" y1="' + gy + '" x2="' + W + '" y2="' + gy + '"/>';
+  box.insertAdjacentHTML("afterbegin", '<svg class="freq-scope' + (last ? " clear" : "") + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+    '<defs><linearGradient id="scopeRainbow" x1="0" x2="1"><stop offset="0" stop-color="var(--spec-1)"/><stop offset=".25" stop-color="var(--spec-3)"/><stop offset=".5" stop-color="var(--spec-6)"/><stop offset=".75" stop-color="var(--spec-8)"/><stop offset="1" stop-color="var(--spec-10)"/></linearGradient></defs>' +
+    '<rect class="screen" width="' + W + '" height="' + H + '" rx="14"/><g class="grid">' + grid + '</g><path class="trace"/></svg>');
+  var path = box.querySelector(".freq-scope .trace"), start = performance.now(), still = reducedMotion();
+  var seed = []; for (var i = 0; i <= 88; i++) seed.push(Math.random() * 2 - 1);
+  (function draw(now) {
+    var s = (now - start) / 1000, noise = still ? 0 : Math.max(0, 1 - s / 1.2), d = "";
+    for (var i = 0; i <= 88; i++) {
+      var x = i / 88, jitter = noise * (seed[(i + Math.floor(s * 30)) % seed.length] * 0.9 + Math.sin(x * 37 + s * 9) * 0.4);
+      var y = H / 2 - (H * 0.32) * (Math.sin(2 * Math.PI * (x * cycles - (still ? 0 : s * 0.6))) * (1 - 0.5 * noise) + jitter);
+      d += (i ? "L" : "M") + (12 + x * (W - 24)).toFixed(1) + " " + y.toFixed(1); // inset from the screen's edge
+    }
+    path.setAttribute("d", d);
+    if (!still && !$("#award").hidden) scopeTimer = requestAnimationFrame(draw);
+  })(start);
+}
 function freqGraph(box, f, wait) {
   var card = $("#award .award-card"), icon = $("#awardIcon");
-  cancelAnimationFrame(pctTimer); clearTimeout(freqTimer); clearTimeout(freqLate);
+  cancelAnimationFrame(pctTimer); clearTimeout(freqTimer); clearTimeout(freqLate); cancelAnimationFrame(scopeTimer);
   freqGo = function () {};
   box.hidden = !f;
   card.classList.toggle("freq-max", !!f && f.n >= f.expect);
   icon.classList.remove("rings");
   if (!f) return;
   var p = f.n / f.expect, rise = tuneRise(f.n, f.expect), graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
-  if (f.lite) { // Radio Rookie: still bars, lit up to this step; no percent, wave, rings or pulses
+  cancelAnimationFrame(scopeTimer);
+  var scope = box.querySelector(".freq-scope");
+  if (scope) scope.remove();
+  if (f.lite) { // Radio Rookie: an oscilloscope instead of the bars, no percent
     card.classList.remove("freq-max");
-    box.className = "freq lite go"; graph.innerHTML = ""; pct.textContent = "";
-    for (var j = 1; j <= f.expect; j++) {
-      var lb = document.createElement("span");
-      lb.style.setProperty("--h", j <= f.n ? Math.round(32 + 68 * j / f.expect) : 12);
-      lb.style.setProperty("--d", (0.06 * j).toFixed(2) + "s");
-      lb.style.setProperty("--c", "var(--spec-" + Math.max(1, Math.min(10, Math.ceil(j / f.expect * 10))) + ")");
-      if (j > f.n) lb.className = "off";
-      graph.appendChild(lb);
-    }
+    box.className = "freq lite"; graph.innerHTML = ""; pct.textContent = "";
+    freqScope(box, f);
     return;
   }
   box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 0.6 ? " l-hue" : "") + (p >= 1 ? " max" : "");

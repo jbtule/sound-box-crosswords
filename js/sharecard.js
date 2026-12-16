@@ -85,7 +85,21 @@ export async function renderCard(a, when, pics, edition, more) {
   ctx.fillText(new Date(when).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }), W / 2, 985);
 
   // Tuning In: its frequency graph (one bar per unit, lit up to this one) instead of pictures.
-  if (a.freq) {
+  if (a.freq && a.freq.lite) { // Radio Rookie: its oscilloscope, a clean wave
+    var sw = 600, sh = 200, sx = (W - sw) / 2, sy = 1040, cyc = 1.5 + 3 * (a.freq.expect > 1 ? (a.freq.n - 1) / (a.freq.expect - 1) : 1);
+    ctx.fillStyle = token("--scope-bg", "#0c2a26");
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, sy, sw, sh, 36) : ctx.rect(sx, sy, sw, sh); ctx.fill();
+    ctx.strokeStyle = token("--scope-grid", "#17423b"); ctx.lineWidth = 2;
+    for (var gx = sx + 60; gx < sx + sw; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, sy); ctx.lineTo(gx, sy + sh); ctx.stroke(); }
+    for (var gy = sy + 50; gy < sy + sh; gy += 50) { ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx + sw, gy); ctx.stroke(); }
+    var grad = ctx.createLinearGradient(sx, 0, sx + sw, 0);
+    [1, 3, 6, 8, 10].forEach(function (c, i) { grad.addColorStop(i / 4, token("--spec-" + c, accent)); });
+    ctx.strokeStyle = a.freq.n >= a.freq.expect ? grad : token("--scope-line", "#5eead4"); ctx.lineWidth = 9; ctx.lineCap = "round";
+    ctx.beginPath();
+    for (var q = 0; q <= 120; q++) { var qx = q / 120, py = sy + sh / 2 - sh * 0.32 * Math.sin(2 * Math.PI * qx * cyc); q ? ctx.lineTo(sx + 20 + qx * (sw - 40), py) : ctx.moveTo(sx + 20, py); }
+    ctx.stroke();
+    pics = [];
+  } else if (a.freq) {
     var bw = 52, bg2 = 16, total = a.freq.expect * bw + (a.freq.expect - 1) * bg2, bx = (W - total) / 2, base = 1180;
     for (var k = 1; k <= a.freq.expect; k++) {
       var on = k <= a.freq.n, bh = on ? 130 * (0.3 + 0.7 * k / a.freq.expect) : 18;
