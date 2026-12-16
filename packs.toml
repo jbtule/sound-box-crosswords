@@ -54,6 +54,8 @@
 #               chip. Packs without a group follow under "Practice". Picking one says its name,
 #               then the group's name, unless the name already says it.
 #   start = "2026-12-17"   optional: the pack stays hidden until that day (a unit sent home ahead).
+#   hidden = true   optional: hidden until changed (a unit with no date yet). Recorded and in the
+#               listen check either way.
 #   hard = true   optional: a hard mode pack, a real stretch for the grade. Its button gets 🥋
 #               and sits last; it opens once any other pack is finished (Champion), and
 #               finishing a puzzle in it earns Hard Mode. Name it for its theme, never "Hard mode".
@@ -169,6 +171,223 @@ al-ways (all-ways) "I always brush my teeth before bed." ~"Always. Be. Spelling.
 
 # The class's high-frequency words by unit (the green ones on its benchmark sheet: spelling
 # expected; white ones are for reading only, so left out). Newest unit first.
+[[pack]]
+id = "g3-2026-hf10"
+name = "Unit 10 high-frequency"
+group = "hf"
+chip = "10"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+hidden = true   # until its unit starts: then start = "YYYY-MM-DD" instead
+words = """
+# differs: the usual sentence uses "you", another word in this pack
+for "I made a card for Grandma."
+hold "Please hold my hand."
+most "I like pizza most of all."
+tell "Please tell a story."
+ve-ry (vair-ree) "It is very cold."
+you "I love you." ~"You did it!"
+your "Is this your hat?"
+# differs: the usual sentence uses "your", another word in this pack
+there "The park is over there."
+where "Where is my backpack?"
+who "Who wants pizza?"
+though "I went out, though it was raining."
+am "I am happy."
+red "The apple is red."
+# differs: as in Kindergarten's high-frequency words, not its Short vowels picture
+can "I can jump high." ~"Can do! Spelling crew!"
+run "I like to run fast."
+clean "My room is clean."
+# differs: the usual sentence uses "can", another word in this pack
+too "I want to come too!"
+may "May I have a snack?"
+him "I gave him a ball."
+why "Why is the sky blue?" ~"Because, science!"
+# differs: the usual sentence uses "me", another word in this pack
+with "I play with my dog."
+as "She is as tall as Mom."
+get "I get a sticker at the end."
+cut "I cut the paper."
+let "Let the cat in."
+sit "Please sit on the rug."
+had "I had fun at the park."
+man "The man waved from his truck."
+me "Read a book to me."
+"""
+
+[[pack]]
+id = "g3-2026-hf9"
+name = "Unit 9 high-frequency"
+group = "hf"
+chip = "9"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+hidden = true   # until its unit starts: then start = "YYYY-MM-DD" instead
+words = """
+that "Look at that rainbow!"
+what "What is your name?" ~"What a word!"
+play "Let's play a game." ~"Tag, you're it!"
+us "Come with us!"
+up "The balloon went up."
+he "He can run fast."
+got "I got a new bike."
+# differs: the usual sentence uses "see", another word in this pack
+she "She can ride a bike."
+off "Turn off the light."
+back "I sit in the back of the bus."
+which "Which shirt do you want to wear?" ~"Not the spooky kind."
+this "This is my bike."
+those "Those birds are flying south for the winter."
+go "We go to the park." ~"Go, go, go!"
+jump "Frogs can jump high."
+it's "Grab your coat, because it's cold outside."
+not "I am not sleepy yet."
+saw "I saw a rainbow."
+say "Did you say hi?"
+see "I see a bird." ~"I see you spelling!"
+fall "Leaves fall from trees."
+his "Dad lost his keys."
+more ➕ ~"Yay! More spelling words!"
+please "Can I have a cookie, please?"
+take "I take the bus to school."
+use "I use a pencil to write."
+used "I used glue on my art."
+yes "Yes, I want ice cream!"
+# differs: the usual sentence uses "play", another word in this pack
+then "First we eat, then we rest."
+when "When will the bus get here?" ~"When's the next word?"
+"""
+
+[[pack]]
+id = "g3-2026-hf8"
+name = "Unit 8 high-frequency"
+group = "hf"
+chip = "8"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+hidden = true   # until its unit starts: then start = "YYYY-MM-DD" instead
+words = """
+# differs: the usual sentence uses "with", another word in this pack
+done "I am done eating." ~"Nope! I could spell forever."
+made "I made a paper boat."
+make "Let's make cookies."
+start "The race is about to start."
+place "This is my favorite place."
+pick "I pick apples from the tree."
+try "Let me try it."
+sleep "I sleep in my bed."
+six 6️⃣ ~"Seven!"
+give "Can you give me a pencil?"
+# differs: the usual sentence uses "we", another word in this pack
+live /lɪv/ "I live in a yellow house." ~"I live for spelling!"
+have "I have two cats."
+walk "I walk my dog."
+with "Come play with me."
+wish "I wish I could fly."
+will "It will rain soon."
+we "We like to read."
+than "A bus is bigger than a car."
+fast "A cheetah runs fast."
+these "These shoes are too small for me."
+those "Those birds are flying south for the winter."
+was "It was a sunny day."
+must "I must brush my teeth."
+pull "Pull the wagon up the hill."
+put "Put on your shoes."
+five "A hand has five fingers."
+help "Can you help me?"
+why "Why is the sky blue?" ~"Because, science!"
+who "Who wants pizza?"
+"""
+
+[[pack]]
+id = "g3-2026-hf7"
+name = "Unit 7 high-frequency"
+group = "hf"
+chip = "7"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+hidden = true   # until its unit starts: then start = "YYYY-MM-DD" instead
+words = """
+there "Put your bag over there."
+their "The kids hung their coats on the hooks."
+they "They are coming over after school."
+buy "We buy apples at the store." ~"I'll buy every word!"
+best "You are my best friend."
+fly "Birds can fly."
+ride "I ride my bike to school."
+way "Is this the way home?"
+well "I feel well today."
+hot 🥵 "The soup is too hot to eat."
+could "I could hear the birds singing." ~"Could I have more words?"
+# differs: the usual sentence uses "like", another word in this pack
+would "Would you help me?"
+should "You should wear a hat in the sun."
+# differs: as in Unit 1 (Kindergarten's sentence uses "want")
+of "I drank a cup of milk."
+keep "Can I keep the puppy?"
+day "Today is a sunny day."
+time "What time is it?"
+show "Can you show me your drawing?"
+like "I like to play." ~"I like words. A lot."
+green "Grass is green."
+come "Come to my house." ~"Coming to spell with you!"
+some "Can I have some juice?"
+done "I am done with my homework." ~"Nope! I could spell forever."
+does "Does your dog bark?"
+grow "Plants need water and sun to grow."
+live /lɪv/ "We live in a yellow house." ~"I live for spelling!"
+oth-er (uth-urr) "Where is my other sock?"
+man-y (menn-nee) "How many cookies can I have?"
+yes "Yes, I want ice cream!"
+"""
+
+[[pack]]
+id = "g3-2026-hf6"
+name = "Unit 6 high-frequency"
+group = "hf"
+chip = "6"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+hidden = true   # until its unit starts: then start = "YYYY-MM-DD" instead
+words = """
+# differs: as in Unit 1 (Kindergarten's sentence uses "want")
+of "I drank a cup of milk."
+# differs: as in Unit 1 (Kindergarten's sentence uses "is")
+for "I made a card for you."
+from "I got a letter from Grandma."
+think "I think it will rain."
+gave "Dad gave me a hug."
+give "Can you give me a pencil?"
+good "This pizza is good."
+kind "Be kind to your friends."
+my "I like my red hat."
+now "Let's go home now."
+was "It was a sunny day."
+saw "I saw a rainbow."
+or "Do you like milk or juice?"
+o-ver (oh-vur) "The cow jumped over the moon."
+# differs: the usual sentence uses "of", another word in this pack
+peo-ple (pee-pull) "Many people ride the bus." ~"People love spelling!"
+put "Put on your shoes."
+read "I read a book at bedtime."
+said "Mom said yes."
+sev-en (sevv-in) "Seven comes after six."
+sing "Birds sing in the morning."
+one "I have one nose." ~"One down, more to go!"
+once "I rode a horse once."
+stop 🛑
+thank "I thank the bus driver."
+# differs: the usual sentence uses "for", another word in this pack
+were "We were late to school."
+# differs: the usual sentence uses "want", another word in this pack
+which "Which shirt should I wear?" ~"Not the spooky kind."
+want "I want a snack, please." ~"Gimme, gimme more words!"
+warm "A coat keeps me warm."
+big "An elephant is big."
+"""
+
 [[pack]]
 id = "g3-2026-hf5"
 name = "Unit 5 high-frequency"
