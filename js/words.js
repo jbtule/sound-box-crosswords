@@ -17,7 +17,7 @@ export function readPacks(text) {
   var data = parse(text), packs = {};
   (data.pack || []).forEach(function (p) { packs[p.id] = { name: p.name, note: p.note, list: p.words, school: p.school === true, hard: p.hard === true, test: typeof p.test === "string" ? p.test : null, group: typeof p.group === "string" ? p.group : null, chip: typeof p.chip === "string" ? p.chip : null }; });
   packs.mine = MINE;
-  var groups = (data.group || []).map(function (g) { return { id: g.id, name: g.name }; });
+  var groups = (data.group || []).map(function (g) { return { id: g.id, name: g.name, theme: typeof g.theme === "string" ? g.theme : null, expect: typeof g.expect === "number" ? g.expect : null }; });
   return { packs: packs, starter: data.custom ? data.custom.words.trim() : "", groups: groups };
 }
 

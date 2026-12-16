@@ -1,11 +1,11 @@
 // Game state, play logic, rendering, and the settings sheet.
 import { confetti } from "./confetti.js";
-import { chime, sparkle, audioAwake, audioOut } from "./chime.js";
+import { chime, sparkle, tuneIn, audioAwake, audioOut } from "./chime.js";
 import { ENTRANCES, geometry, playEntrance, nextEntrance } from "./entrances.js";
 import { listenStickers } from "./stickers.js";
 import { renderCard, shareCard } from "./sharecard.js";
 import { PALETTES, EVERYDAY, unlockedCount, paletteCSS } from "./palettes.js";
-import { catalog, award, dayKey, daysThisWeek, spokenParts, holidaysOn } from "./achievements.js";
+import { catalog, award, dayKey, daysThisWeek, spokenParts, holidaysOn, tuneItem } from "./achievements.js";
 import { parseList, makePuzzle, restorePuzzle, blankSentence, shuffle, clipsFor } from "./crossword.js";
 import { clipUrls, speak, say, sayAfter, sayRecorded, hasClip, splitOf, onClips, stopSpeech, speechEpoch, hasSpeech } from "./speech.js";
 import { blendsIn, slipSpots, isClose } from "./phonics.js";
@@ -430,7 +430,9 @@ if ((function () {
     tester = m.mountTester({
       replay: function () { dismissStart(); runEntrance(false); },
       newShape: function () { dismissStart(); entranceCause = "tester"; newPuzzle(); },
-      log: function () { return store.get("entranceLog", []) || []; }
+      log: function () { return store.get("entranceLog", []) || []; },
+      // Preview a Tuning In card (step n of 10), as new: its graph, chord and words. Saves nothing.
+      tune: function (n) { dismissStart(); showAwards([tuneItem({ id: "preview", name: "High-frequency", expect: 10, cleared: n }, n)]); }
     });
   });
 }
@@ -1446,6 +1448,12 @@ function achState() {
         testWeek: PACKS[id].test ? testDays(id, PACKS[id].test, 7) : 0 };
     }),
     today: dayKey(Date.now()), earned: earned,
+    // Tuning In: per group with theme "frequency", how many of its packs are cleared (Champion).
+    tune: (GROUPS || []).filter(function (g) { return g.theme === "frequency" && g.expect && Object.keys(PACKS).some(function (id) { return PACKS[id].group === g.id; }); })
+      .map(function (g) {
+        var cleared = Object.keys(PACKS).filter(function (id) { var c = coverage(id); return PACKS[id].group === g.id && c.total >= 3 && c.done >= c.total; }).length;
+        return { id: g.id, name: g.name, expect: g.expect, cleared: Math.min(cleared, g.expect) };
+      }),
     hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short, grand: EDITION.base ? ":" + EDITION.id : "",
     secret: { listener: counts.listener, twofer: counts.twofer, shared: counts.shared, look: counts.look, peek: counts.peek, qwerty: counts.qwerty, weekend: counts.weekend, thanksgiving: counts.thanksgiving, winter: counts.winter, summer: counts.summer, words: wordsRight(), entrances: counts.entrances }
   };
@@ -1624,13 +1632,14 @@ function showAward(first) {
   $("#awardKicker").textContent = kicker + (gradeLine(a) ? "\n" + gradeLine(a) : "");
   if (!awardFrom) {
     if (!first) stopSpeech();
-    if (settings.chime) sayAfter(sparkle);
+    if (settings.chime) sayAfter(a.freq ? function () { return tuneIn(a.freq.n, a.freq.expect); } : sparkle);
     say("p", kicker);
     sayAchievement(a);
   }
   $("#awardHear").hidden = !hasSpeech;
   prepareShare(a);
   $("#awardIcon").textContent = a.icon;
+  freqGraph($("#awardFreq"), a.freq);
   $("#awardTitle").textContent = a.title;
   $("#awardDetail").textContent = a.detail;
   // A pack finished while there are still colors to unlock: say where to find them.
@@ -1647,6 +1656,18 @@ function showAward(first) {
     confetti(card);
   }
   $("#awardNext").focus();
+}
+// Tuning In's graph: one bar per expected unit, rising left to right, lit up to this step.
+function freqGraph(box, f) {
+  box.innerHTML = ""; box.hidden = !f;
+  if (!f) return;
+  for (var i = 1; i <= f.expect; i++) {
+    var b = document.createElement("span");
+    b.style.setProperty("--h", i <= f.n ? Math.round(30 + 70 * i / f.expect) : 12);
+    b.style.setProperty("--d", (0.05 * i).toFixed(2) + "s");
+    if (i <= f.n) b.className = i === f.n ? "on new" : "on";
+    box.appendChild(b);
+  }
 }
 function nextAward() {
   if (awardIndex < awardQueue.length - 1) { awardIndex++; showAward(); } else closeAwards();

@@ -61,6 +61,37 @@ export function sparkle() {
   return new Promise(function (r) { setTimeout(r, ctx ? 1100 : 0); });
 }
 
+// Tuning In (a high-frequency unit cleared, step n of expect): a dial tuning in (two tones that
+// beat against each other slide into one), then two warm chords, IV to I with added 9ths, strummed,
+// the top note one step higher up the scale each unit. Every unit (High Frequency): IV, V, I and
+// the glitter. Resolves when done, like sparkle().
+var TUNE_TOP = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+export function tuneIn(n, expect) {
+  var last = n >= expect;
+  play(function (t) {
+    [[1, 1.06], [1, 0.95]].forEach(function (k) { // the dial: 1.06x and 0.95x glide onto 1x
+      var osc = ctx.createOscillator(), g = ctx.createGain(), f = 523.25;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f * k[1], t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.32);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      osc.connect(g).connect(out); osc.start(t); osc.stop(t + 0.55);
+    });
+    var strum = function (notes, at, level, dur) { notes.forEach(function (m, i) { note(m, at + i * 0.035, BELL, level, dur); }); };
+    var IV = [53, 65, 69, 72, 79], V = [55, 67, 71, 74, 79], I = [48, 60, 64, 67, 74];
+    if (!last) {
+      strum(IV, t + 0.36, 0.045, 1.0);
+      strum(I, t + 0.78, 0.05, 1.5);
+      note(TUNE_TOP[Math.max(0, Math.min(TUNE_TOP.length - 1, Math.round((n - 1) / Math.max(1, expect - 1) * (TUNE_TOP.length - 1))))], t + 0.9, MALLET, 0.14, 0.9, true);
+    } else {
+      strum(IV, t + 0.36, 0.045, 0.8);
+      strum(V, t + 0.7, 0.045, 0.8);
+      strum(I.concat([76, 84]), t + 1.04, 0.05, 1.8);
+      [84, 86, 88, 91, 93, 96].forEach(function (m, i) { note(m, t + 1.1 + i * 0.045, BELL, 0.05, 0.5, true); });
+    }
+  });
+  return new Promise(function (r) { setTimeout(r, ctx ? (last ? 2100 : 1700) : 0); });
+}
+
 // Timbres: [wave, [frequency multiple, relative level]...].
 var BELL = ["sine", [1, 1], [2, 0.25], [3.01, 0.08]];
 var MALLET = ["triangle", [1, 1], [4, 0.05]];

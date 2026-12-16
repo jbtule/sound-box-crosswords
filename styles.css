@@ -181,6 +181,14 @@ html.standalone { touch-action: pan-x pan-y; }
 @keyframes award-pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .award .kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .award-icon { font-size: 5.5rem; line-height: 1.1; }
+/* Tuning In: one bar per unit, lit (accent) up to this one, rising like a spectrum; they jump
+   about as if tuning, then settle. The newest one glows. */
+.freq-graph { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 72px; width: 100%; }
+.freq-graph:not([hidden]) { display: flex; }
+.freq-graph span { flex: 0 1 16px; height: calc(var(--h) * 1%); border-radius: 5px 5px 2px 2px; background: var(--key-edge); transform-origin: bottom; animation: freq-tune 1.5s ease-out var(--d) both; }
+.freq-graph span.on { background: var(--accent); }
+.freq-graph span.new { box-shadow: 0 0 12px var(--accent); }
+@keyframes freq-tune { 0% { transform: scaleY(0.08); } 22% { transform: scaleY(1.3); } 40% { transform: scaleY(0.4); } 58% { transform: scaleY(1.15); } 74% { transform: scaleY(0.75); } 88% { transform: scaleY(1.05); } 100% { transform: scaleY(1); } }
 .award h2 { margin: 0; font-family: var(--display); font-size: 1.9rem; line-height: 1.15; }
 .award p { margin: 0; color: var(--muted); }
 .award .award-extra { color: var(--ink); font-weight: 600; font-size: 0.92rem; }
@@ -417,5 +425,5 @@ textarea { width: 100%; min-height: 170px; border: 1.5px solid var(--key-edge); 
   .cell.wiggle, .cell.pop, .cell.quip, .loader-boxes i { animation: none; }
   .cell.beat { transform: none; }
   .cell, .key, .progress .fill, .keyboard { transition: none; }
-  .toast.show, .award-card.pop, .secret-pill.show, .keyboard.rise, .scan-got span, #receiveBox.arrive-in { animation: none; }
+  .freq-graph span, .toast.show, .award-card.pop, .secret-pill.show, .keyboard.rise, .scan-got span, #receiveBox.arrive-in { animation: none; }
 }
