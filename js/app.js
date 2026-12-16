@@ -1,11 +1,11 @@
 // Game state, play logic, rendering, and the settings sheet.
 import { confetti } from "./confetti.js";
-import { chime, sparkle, audioAwake, audioOut } from "./chime.js";
+import { chime, sparkle, tuneIn, powerDown, audioAwake, audioOut } from "./chime.js";
 import { ENTRANCES, geometry, playEntrance, nextEntrance } from "./entrances.js";
 import { listenStickers } from "./stickers.js";
 import { renderCard, shareCard } from "./sharecard.js";
 import { PALETTES, EVERYDAY, unlockedCount, paletteCSS } from "./palettes.js";
-import { catalog, award, dayKey, daysThisWeek, spokenParts, holidaysOn } from "./achievements.js";
+import { catalog, award, dayKey, daysThisWeek, spokenParts, holidaysOn, tuneItem } from "./achievements.js";
 import { parseList, makePuzzle, restorePuzzle, blankSentence, shuffle, clipsFor } from "./crossword.js";
 import { clipUrls, speak, say, sayAfter, sayRecorded, hasClip, splitOf, onClips, stopSpeech, speechEpoch, hasSpeech } from "./speech.js";
 import { blendsIn, slipSpots, isClose } from "./phonics.js";
@@ -430,7 +430,9 @@ if ((function () {
     tester = m.mountTester({
       replay: function () { dismissStart(); runEntrance(false); },
       newShape: function () { dismissStart(); entranceCause = "tester"; newPuzzle(); },
-      log: function () { return store.get("entranceLog", []) || []; }
+      log: function () { return store.get("entranceLog", []) || []; },
+      // Preview a Tuning In card (step n of 10), as new: its graph, chord and words. Saves nothing.
+      tune: function (n) { dismissStart(); showAwards([tuneItem({ id: "preview", name: "High-frequency", expect: 10, cleared: n }, n)]); }
     });
   });
 }
@@ -1446,6 +1448,12 @@ function achState() {
         testWeek: PACKS[id].test ? testDays(id, PACKS[id].test, 7) : 0 };
     }),
     today: dayKey(Date.now()), earned: earned,
+    // Tuning In: per group with theme "frequency", how many of its packs are cleared (Champion).
+    tune: (GROUPS || []).filter(function (g) { return g.theme === "frequency" && g.expect && Object.keys(PACKS).some(function (id) { return PACKS[id].group === g.id; }); })
+      .map(function (g) {
+        var cleared = Object.keys(PACKS).filter(function (id) { var c = coverage(id); return PACKS[id].group === g.id && c.total >= 3 && c.done >= c.total; }).length;
+        return { id: g.id, name: g.name, expect: g.expect, cleared: Math.min(cleared, g.expect) };
+      }),
     hard: counts.hard || 0, clean: counts.clean, comeback: counts.comeback, days: days, edition: EDITION.short, grand: EDITION.base ? ":" + EDITION.id : "",
     secret: { listener: counts.listener, twofer: counts.twofer, shared: counts.shared, look: counts.look, peek: counts.peek, qwerty: counts.qwerty, weekend: counts.weekend, thanksgiving: counts.thanksgiving, winter: counts.winter, summer: counts.summer, words: wordsRight(), entrances: counts.entrances }
   };
@@ -1622,15 +1630,25 @@ function showAward(first) {
   // replaces what's being said.
   var kicker = awardFrom ? "Achievement" : a.secret ? "Secret achievement!" : "New achievement!";
   $("#awardKicker").textContent = kicker + (gradeLine(a) ? "\n" + gradeLine(a) : "");
+  powerDown(0.3); // a Tuning In card's sound, if one was playing
   if (!awardFrom) {
     if (!first) stopSpeech();
-    if (settings.chime) sayAfter(sparkle);
-    say("p", kicker);
-    sayAchievement(a);
+    if (a.freq && settings.chime) {
+      // Tuning In: "New achievement!", then the power-up, then its words over the plateau it holds.
+      say("p", kicker);
+      sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
+      sayAchievement(a);
+      sayAfter(function () { powerDown(); });
+    } else {
+      if (settings.chime) sayAfter(sparkle);
+      say("p", kicker);
+      sayAchievement(a);
+    }
   }
   $("#awardHear").hidden = !hasSpeech;
   prepareShare(a);
   $("#awardIcon").textContent = a.icon;
+  freqGraph($("#awardFreq"), a.freq);
   $("#awardTitle").textContent = a.title;
   $("#awardDetail").textContent = a.detail;
   // A pack finished while there are still colors to unlock: say where to find them.
@@ -1648,6 +1666,45 @@ function showAward(first) {
   }
   $("#awardNext").focus();
 }
+// Tuning In's picture (styles.css .freq), in layers that build up with the percent: spectrum bars
+// (a color per unit, lit up to this step) and the percent counting up from the last step's; from
+// 30% a flowing wave over the bars, from 60% rings from the radio, at 100% all of it and more.
+var pctTimer = 0;
+function freqGraph(box, f) {
+  var card = $("#award .award-card"), icon = $("#awardIcon");
+  cancelAnimationFrame(pctTimer);
+  box.hidden = !f;
+  card.classList.toggle("freq-max", !!f && f.n >= f.expect);
+  icon.classList.toggle("rings", !!f && f.n / f.expect >= 0.6);
+  if (!f) return;
+  var p = f.n / f.expect, graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
+  box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 0.6 ? " l-hue" : "") + (p >= 1 ? " max" : "");
+  box.style.setProperty("--pd", (1.9 - 1.2 * p).toFixed(2) + "s"); // pulses: faster,
+  box.style.setProperty("--pg", (0.15 + 0.55 * p).toFixed(2));     // and stronger, further along
+  box.style.setProperty("--hd", (7 - 4 * p).toFixed(1) + "s");
+  graph.innerHTML = "";
+  for (var i = 1; i <= f.expect; i++) {
+    var b = document.createElement("span");
+    b.style.setProperty("--h", i <= f.n ? Math.round(32 + 68 * i / f.expect) : 12);
+    b.style.setProperty("--d", (0.05 * i).toFixed(2) + "s");
+    b.style.setProperty("--c", "var(--spec-" + Math.max(1, Math.min(10, Math.ceil(i / f.expect * 10))) + ")");
+    b.className = i > f.n ? "off" : i === f.n ? "lit new" : "lit";
+    graph.appendChild(b);
+  }
+  if (p >= 0.3) { // the wave: more cycles and taller as the percent grows
+    var svg = '<svg class="freq-wave" viewBox="0 0 200 76" preserveAspectRatio="none"><path d="', cyc = 1.5 + 3 * p, amp = 6 + 16 * p;
+    for (var x = 0; x <= 200; x += 4) svg += (x ? "L" : "M") + x + " " + (38 - amp * Math.sin(x / 200 * cyc * 2 * Math.PI)).toFixed(1);
+    graph.insertAdjacentHTML("beforeend", svg + '"/></svg>');
+  }
+  var to = Math.round(p * 100), from = Math.round((f.n - 1) / f.expect * 100), start = performance.now();
+  if (reducedMotion()) { pct.textContent = to + "%"; return; }
+  (function tick(now) {
+    var k = Math.min(1, Math.max(0, (now - start - 300) / 1100));
+    pct.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))) + "%";
+    if (k < 1) pctTimer = requestAnimationFrame(tick);
+  })(start);
+  if (p >= 1) setTimeout(function () { if (!$("#award").hidden) confetti(card); }, 1500); // the payoff: a second burst
+}
 function nextAward() {
   if (awardIndex < awardQueue.length - 1) { awardIndex++; showAward(); } else closeAwards();
 }
@@ -1661,8 +1718,12 @@ function hearAward() {
   var a = awardQueue[awardIndex];
   if (!a) return;
   stopSpeech();
+  powerDown(0.3);
   say("p", "Achievement!");
+  // Tuning In plays its power-up here too, its words over the plateau.
+  if (a.freq && settings.chime) sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
   sayAchievement(a);
+  if (a.freq && settings.chime) sayAfter(function () { powerDown(); });
 }
 // The card read aloud, line by line ("Champion!" "Unit 3." "Cleared every word in this pack.").
 function sayAchievement(a) {
@@ -1670,6 +1731,7 @@ function sayAchievement(a) {
 }
 function closeAwards() {
   if (!awardFrom) stopSpeech();
+  powerDown(0.4);
   $("#award").hidden = true;
   shareFor = shareBlob = null;
   (awardFrom || $("#nextBtn")).focus();

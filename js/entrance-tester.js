@@ -19,6 +19,7 @@ export function mountTester(app) {
     '<label><input type="checkbox" id="trySound" checked> Sound</label>' +
     '<label><input type="checkbox" id="tryLoop"> Loop</label>' +
     '<span id="tryTime" aria-live="polite"></span>' +
+    '<select id="tryTune" aria-label="Preview a Tuning In card"><option value="">📻 Card…</option></select>' +
     '<button type="button" id="tryLog" aria-expanded="false">Log</button>' +
     '<button type="button" id="tryExit" title="Turn the tester off">Exit</button>';
   document.body.appendChild(bar);
@@ -35,6 +36,9 @@ export function mountTester(app) {
   try { var last = localStorage.getItem("sbx:backstage"); if (last && ENTRANCES.some(function (e) { return e.id === last; })) pick.value = last; } catch (e) {}
   pick.addEventListener("change", function () { try { localStorage.setItem("sbx:backstage", pick.value); } catch (e) {} app.replay(); });
   bar.querySelector("#tryPlay").addEventListener("click", function () { app.replay(); });
+  var tune = bar.querySelector("#tryTune");
+  for (var i = 1; i <= 10; i++) { var o = document.createElement("option"); o.value = i; o.textContent = (i < 10 ? "Tuning In " : "High Frequency ") + i + "/10"; tune.appendChild(o); }
+  tune.addEventListener("change", function () { if (tune.value) app.tune(Number(tune.value)); tune.value = ""; });
   bar.querySelector("#tryShape").addEventListener("click", function () { app.newShape(); });
   bar.querySelector("#tryRate").addEventListener("change", function () { app.replay(); });
   bar.querySelector("#tryReload").addEventListener("click", function () { location.reload(); });

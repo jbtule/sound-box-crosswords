@@ -38,6 +38,20 @@ var LABELS = {
     detail: function (n) { return n + (n === 1 ? " word" : " words") + " missed, then mastered"; } } // right on the first try after an earlier miss
 };
 
+// Tuning In: a group of packs with theme = "frequency" and an expected number of units
+// (`expect`, its [[group]] in the packs file: the high-frequency lists for the year). Each unit
+// cleared (its Champion) is a step, "Tuning In" with how far along, as a percent; every unit
+// is High Frequency. Its card shows the steps as a frequency graph (`freq`) and plays a chord.
+var TUNE = { icon: "📻", title: "Tuning In", last: { icon: "📡", title: "High Frequency" } };
+function tunePct(n, expect) { return Math.round(n / expect * 100); }
+export function tuneItem(t, n) {
+  var last = n >= t.expect, pct = tunePct(n, t.expect);
+  return { id: "freq:" + t.id + ":" + n, icon: last ? TUNE.last.icon : TUNE.icon, title: last ? TUNE.last.title : TUNE.title,
+    detail: last ? "Every " + t.name.toLowerCase() + " unit, 100% tuned in" : pct + "% tuned in: " + n + " of " + t.expect + " " + t.name.toLowerCase() + " units",
+    goal: n, have: t.cleared, freq: { n: n, expect: t.expect },
+    spoken: last ? [TUNE.last.title + "!", "Every unit, all tuned in"] : [TUNE.title + "!", pct + " percent tuned in"] };
+}
+
 // Secret achievements: shown as ??? in the 🏆 sheet until earned, and their card says
 // "Secret achievement!". Each counts something in state.secret.
 var SECRETS = [
@@ -141,6 +155,10 @@ export function catalog(state) {
         spoken: ["Legend of Legends!", "Every pack. Every word. First try."] });
     }
   }
+  // Tuning In (state.tune: [{ id, name, expect, cleared }]): each step up to the next one not met.
+  (state.tune || []).forEach(function (t) {
+    for (var n = 1; n <= t.expect; n++) { out.push(tuneItem(t, n)); if (t.cleared < n) break; }
+  });
   if (state.packs.some(function (p) { return p.hard; })) {
     out.push({ id: "hard:mode", icon: HARD.icon, title: HARD.title, detail: HARD.detail, goal: 1, have: state.hard || 0, hard: true });
   }
@@ -172,7 +190,7 @@ export function spokenParts(a) {
 // "Secret achievement!" (a new card), "Achievement!" (👂 on a card, in app.js), the fixed words, each pack's name, and
 // each tier's title and detail, so the audio build can record them all
 // (scripts/audio/build.mjs). The check keeps this in step with catalog().
-export function spokenLines(packs) {
+export function spokenLines(packs, tunes) {
   var out = ["New achievement!", "Secret achievement!", "Achievement!", "Champion!", "Legend... loading!", "Over 60 percent of the words, first try!", "Legend!", "Cleared every word in this pack", "Every word, first try. No misses.",
     "Champion of Champions!", "Conquered every pack", "Legend of Legends!", "Every pack. Every word. First try.",
     "Put in the practice!", "Practiced on " + PRACTICE_DAYS + " days, including the week before the test"];
@@ -182,6 +200,9 @@ export function spokenLines(packs) {
   });
   SECRETS.forEach(function (x) { out.push(x.title + "!", x.detail); });
   out.push(HARD.title + "!", HARD.detail);
+  (tunes || []).forEach(function (expect) {
+    for (var n = 1; n <= expect; n++) spokenParts(tuneItem({ id: "", name: "", expect: expect, cleared: 0 }, n)).forEach(function (l) { out.push(l); });
+  });
   return out.filter(function (x, i) { return out.indexOf(x) === i; });
 }
 
