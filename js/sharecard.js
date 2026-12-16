@@ -89,7 +89,7 @@ export async function renderCard(a, when, pics, edition, more) {
     var bw = 52, bg2 = 16, total = a.freq.expect * bw + (a.freq.expect - 1) * bg2, bx = (W - total) / 2, base = 1180;
     for (var k = 1; k <= a.freq.expect; k++) {
       var on = k <= a.freq.n, bh = on ? 130 * (0.3 + 0.7 * k / a.freq.expect) : 18;
-      ctx.fillStyle = on ? accent : edge;
+      ctx.fillStyle = on ? token("--spec-" + Math.max(1, Math.min(10, Math.ceil(k / a.freq.expect * 10))), accent) : edge;
       ctx.beginPath();
       ctx.roundRect ? ctx.roundRect(bx + (k - 1) * (bw + bg2), base - bh, bw, bh, [14, 14, 6, 6]) : ctx.rect(bx + (k - 1) * (bw + bg2), base - bh, bw, bh);
       ctx.fill();

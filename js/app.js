@@ -1657,17 +1657,41 @@ function showAward(first) {
   }
   $("#awardNext").focus();
 }
-// Tuning In's graph: one bar per expected unit, rising left to right, lit up to this step.
+// Tuning In's picture (styles.css .freq), in layers that build up with the percent: spectrum bars
+// (a color per unit, lit up to this step) and the percent counting up from the last step's; from
+// 30% a flowing wave over the bars, from 60% rings from the radio, at 100% all of it and more.
+var pctTimer = 0;
 function freqGraph(box, f) {
-  box.innerHTML = ""; box.hidden = !f;
+  var card = $("#award .award-card"), icon = $("#awardIcon");
+  cancelAnimationFrame(pctTimer);
+  box.hidden = !f;
+  card.classList.toggle("freq-max", !!f && f.n >= f.expect);
+  icon.classList.toggle("rings", !!f && f.n / f.expect >= 0.6);
   if (!f) return;
+  var p = f.n / f.expect, graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
+  box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 1 ? " max" : "");
+  graph.innerHTML = "";
   for (var i = 1; i <= f.expect; i++) {
     var b = document.createElement("span");
-    b.style.setProperty("--h", i <= f.n ? Math.round(30 + 70 * i / f.expect) : 12);
+    b.style.setProperty("--h", i <= f.n ? Math.round(32 + 68 * i / f.expect) : 12);
     b.style.setProperty("--d", (0.05 * i).toFixed(2) + "s");
-    if (i <= f.n) b.className = i === f.n ? "on new" : "on";
-    box.appendChild(b);
+    b.style.setProperty("--c", "var(--spec-" + Math.max(1, Math.min(10, Math.ceil(i / f.expect * 10))) + ")");
+    b.className = i > f.n ? "off" : i === f.n ? "new" : "";
+    graph.appendChild(b);
   }
+  if (p >= 0.3) { // the wave: more cycles and taller as the percent grows
+    var svg = '<svg class="freq-wave" viewBox="0 0 200 76" preserveAspectRatio="none"><path d="', cyc = 1.5 + 3 * p, amp = 6 + 16 * p;
+    for (var x = 0; x <= 200; x += 4) svg += (x ? "L" : "M") + x + " " + (38 - amp * Math.sin(x / 200 * cyc * 2 * Math.PI)).toFixed(1);
+    graph.insertAdjacentHTML("beforeend", svg + '"/></svg>');
+  }
+  var to = Math.round(p * 100), from = Math.round((f.n - 1) / f.expect * 100), start = performance.now();
+  if (reducedMotion()) { pct.textContent = to + "%"; return; }
+  (function tick(now) {
+    var k = Math.min(1, Math.max(0, (now - start - 300) / 1100));
+    pct.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))) + "%";
+    if (k < 1) pctTimer = requestAnimationFrame(tick);
+  })(start);
+  if (p >= 1) setTimeout(function () { if (!$("#award").hidden) confetti(card); }, 1500); // the payoff: a second burst
 }
 function nextAward() {
   if (awardIndex < awardQueue.length - 1) { awardIndex++; showAward(); } else closeAwards();
