@@ -244,6 +244,8 @@ for (const ed of editions) {
     if (p.group !== undefined && !(raw.group || []).some((g) => g.id === p.group)) errors.push(`${label}: group "${p.group}" isn't a [[group]] in ${file}`);
     if (p.group !== undefined && (typeof p.chip !== "string" || !p.chip.trim() || p.chip.length > 8)) errors.push(`${label}: a grouped pack needs chip = "..." (its short label in the group's row, up to 8 characters)`);
     if (p.start !== undefined && (typeof p.start !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(p.start))) errors.push(`${label}: start should be a date in quotes, like "2026-12-17"`);
+    if (p.hidden !== undefined && p.hidden !== true) errors.push(`${label}: hidden should be true, or left off`);
+    if (p.hidden === true && p.start !== undefined) errors.push(`${label}: hidden or start, not both (start already hides it until its day)`);
     if (p.chip !== undefined && p.group === undefined) errors.push(`${label}: chip only goes with group`);
     if (ids.has(p.id)) errors.push(`${label}: id "${p.id}" is used twice`);
     // The note is shown on screen, so it must not spell out a pack word, even split
@@ -362,8 +364,10 @@ for (const { id, text, custom, sio } of lists) {
     const all = parseList(text).map((e) => e.w);
     for (const e of parseList(text)) {
       if (!e.sentence) continue;
+      // What's shown: the sentence with its own word blanked (so "used" doesn't count as "use").
+      const shownText = blankSentence(e.sentence, [e.w]);
       for (const o of all) {
-        if (o !== e.w && blankSentence(e.sentence, [o]) !== e.sentence) errors.push(`${id}: "${e.w}" sentence gives away "${o}": "${e.sentence}"`);
+        if (o !== e.w && blankSentence(shownText, [o]) !== shownText) errors.push(`${id}: "${e.w}" sentence gives away "${o}": "${e.sentence}"`);
       }
     }
   }
