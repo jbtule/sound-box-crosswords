@@ -203,7 +203,13 @@ html.standalone { touch-action: pan-x pan-y; }
 .award-icon.rings { position: relative; }
 .award-icon.rings::before, .award-icon.rings::after { content: ""; position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 3px solid var(--spec-8); opacity: 0; animation: freq-ring 2.4s ease-out infinite; pointer-events: none; }
 .award-icon.rings::after { border-color: var(--spec-10); animation-delay: 1.2s; }
-.freq.max .freq-graph span { animation: freq-tune 1.5s ease-out var(--d) both, freq-dance 0.32s ease-in-out calc(1.5s + var(--d)) 8 alternate; }
+/* Light and color pulsing through the lit bars, left to right, faster and stronger the further
+   along (--pd, --pg from freqGraph); from 60% the colors also cycle through them (.l-hue). */
+.freq-graph span.lit { animation: freq-tune 1.5s ease-out var(--d) both, freq-pulse var(--pd) ease-in-out calc(1.5s + var(--d) * 2.4) infinite; }
+.freq.l-hue .freq-graph { animation: freq-hue var(--hd) linear 1.5s infinite; }
+@keyframes freq-pulse { 0%, 100% { filter: brightness(1); } 45% { filter: brightness(calc(1 + var(--pg))) saturate(1.3); box-shadow: 0 0 calc(var(--pg) * 30px) var(--c); } }
+@keyframes freq-hue { to { filter: hue-rotate(360deg); } }
+.freq.max .freq-graph span.lit { animation: freq-tune 1.5s ease-out var(--d) both, freq-dance 0.32s ease-in-out calc(1.5s + var(--d)) 8 alternate, freq-pulse var(--pd) ease-in-out calc(1.5s + var(--d) * 2.4) infinite; }
 .freq.max .freq-pct { font-size: 3.2rem; animation: pct-pop 0.6s cubic-bezier(.2, 1.6, .4, 1) 1.3s both; }
 .award-card.freq-max { box-shadow: var(--shadow), 0 0 0 3px var(--spec-6), 0 0 36px 4px var(--spec-9); }
 .award-card.freq-max #awardTitle { background: linear-gradient(90deg, var(--spec-1), var(--spec-4), var(--spec-6), var(--spec-8), var(--spec-10)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -449,5 +455,5 @@ textarea { width: 100%; min-height: 170px; border: 1.5px solid var(--key-edge); 
   .cell.wiggle, .cell.pop, .cell.quip, .loader-boxes i { animation: none; }
   .cell.beat { transform: none; }
   .cell, .key, .progress .fill, .keyboard { transition: none; }
-  .freq-graph span, .freq-wave path, .freq-pct, .award-icon.rings::before, .award-icon.rings::after, .toast.show, .award-card.pop, .secret-pill.show, .keyboard.rise, .scan-got span, #receiveBox.arrive-in { animation: none; }
+  .freq-graph span, .freq-graph span.lit, .freq.l-hue .freq-graph, .freq.max .freq-graph span.lit, .freq-wave path, .freq-pct, .award-icon.rings::before, .award-icon.rings::after, .toast.show, .award-card.pop, .secret-pill.show, .keyboard.rise, .scan-got span, #receiveBox.arrive-in { animation: none; }
 }

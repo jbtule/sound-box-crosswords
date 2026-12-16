@@ -61,47 +61,66 @@ export function sparkle() {
   return new Promise(function (r) { setTimeout(r, ctx ? 1100 : 0); });
 }
 
-// Tuning In (a high-frequency unit cleared, step n of expect), in layers that build up with the
-// percent, like its picture: a dial tuning in (two beating tones sliding into one), then IV to I
-// with added 9ths, strummed, its top note a step higher each unit; from 30% a bass line, from 50%
-// an arpeggio, from 70% a shimmering pad, from 90% a melody. At 100% (High Frequency): a longer
-// run, I V vi IV I, with every layer, a low boom and a cascade of bells. Resolves when done.
-var TUNE_TOP = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+// Tuning In (a high-frequency unit cleared, step n of expect): a power-up. Voices of a warm add9
+// chord come in one after another, each sliding up into tune, through a filter that opens (the
+// sound brightens), with a run of bells speeding up underneath, then it holds the chord (a
+// plateau, with a gentle shimmer) for the card's words to be said over, until powerDown(). The
+// further along, the more voices, the brighter and the longer the climb; 100% powers up fullest,
+// landing with a boom and a burst of bells. Resolves when it reaches the plateau.
+var CHORD = [48, 55, 60, 64, 67, 72, 74, 76, 79, 84, 88];
+var held = null;
 export function tuneIn(n, expect) {
-  var p = n / expect, last = p >= 1;
+  powerDown(0.15);
+  var p = Math.min(1, n / expect), last = p >= 1, rise = 1.2 + 0.8 * p;
+  if (!ctx) return Promise.resolve();
   play(function (t) {
-    [1.06, 0.95].forEach(function (k) { // the dial
-      var osc = ctx.createOscillator(), g = ctx.createGain(), f = 523.25;
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(f * k, t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.32);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      osc.connect(g).connect(out); osc.start(t); osc.stop(t + 0.55);
+    var bus = ctx.createGain(), lp = ctx.createBiquadFilter(), trem = ctx.createOscillator(), tg = ctx.createGain(), oscs = [];
+    lp.type = "lowpass"; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(250, t); lp.frequency.exponentialRampToValueAtTime(1400 + 4200 * p, t + rise);
+    bus.gain.value = 1;
+    trem.frequency.value = 5; tg.gain.value = 0; tg.gain.setValueAtTime(0, t + rise); tg.gain.linearRampToValueAtTime(0.12, t + rise + 0.6);
+    trem.connect(tg).connect(bus.gain); trem.start(t); oscs.push(trem);
+    lp.connect(bus).connect(out);
+    var count = Math.round(4 + 7 * p);
+    CHORD.slice(0, count).forEach(function (m, i) {
+      var at = t + i * rise / count * 0.85, f = 440 * Math.pow(2, (m - 69) / 12);
+      ["triangle", "sine"].forEach(function (type, k) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = type; osc.frequency.value = f * (k ? 2 : 1);
+        osc.detune.setValueAtTime(-120, at); osc.detune.linearRampToValueAtTime(k ? 3 : -3, at + 0.5); // sliding up into tune (octave voice a hair sharp, base a hair flat: a gentle chorus)
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime((k ? 0.01 : 0.026) * (m < 56 ? 1.3 : 1), at + 0.45);
+        osc.connect(g).connect(lp); osc.start(at); oscs.push(osc);
+      });
     });
-    var strum = function (notes, at, level, dur) { notes.forEach(function (m, i) { note(m, at + i * 0.035, BELL, level, dur); }); };
-    var C = { I: [60, 64, 67, 74], IV: [65, 69, 72, 79], V: [67, 71, 74, 79], vi: [69, 72, 76, 83] };
-    var ROOT = { I: 36, IV: 41, V: 43, vi: 45 };
-    var steps = last ? [["IV", 0.36], ["V", 0.66], ["vi", 0.96], ["IV", 1.26], ["I", 1.6]] : [["IV", 0.36], ["I", 0.78]];
-    steps.forEach(function (st, i) {
-      var end = i === steps.length - 1, dur = end ? (last ? 2.6 : 1.5) : 0.9;
-      strum(C[st[0]], t + st[1], 0.042, dur);
-      if (p >= 0.3) note(ROOT[st[0]], t + st[1], MALLET, 0.16, dur); // bass
-      if (p >= 0.5 && (end || last)) C[st[0]].concat([C[st[0]][0] + 12]).forEach(function (m, j) { note(m + 12, t + st[1] + 0.12 + j * 0.07, MALLET, 0.06, 0.4); }); // arpeggio
-      if (p >= 0.7) pad(C[st[0]], t + st[1], dur); // shimmer
-    });
-    var top = TUNE_TOP[Math.round((Math.min(n, expect) - 1) / Math.max(1, expect - 1) * (TUNE_TOP.length - 1))];
-    var at = steps[steps.length - 1][1];
-    if (!last) {
-      if (p >= 0.9) [top - 5, top - 3, top].forEach(function (m, j) { note(m, t + at - 0.3 + j * 0.15, MALLET, 0.11, 0.5, true); }); // melody
-      else note(top, t + at + 0.12, MALLET, 0.14, 0.9, true);
-    } else {
-      [79, 81, 84, 88].forEach(function (m, j) { note(m, t + 0.4 + j * 0.3, MALLET, 0.1, 0.6, true); }); // melody over the run
-      boom(t + at);
-      [84, 86, 88, 91, 93, 96, 98, 100].forEach(function (m, j) { note(m, t + at + 0.08 + j * 0.05, BELL, 0.05, 0.7, true); });
-      [96, 100, 103, 108].forEach(function (m) { note(m, t + at + 0.6, BELL, 0.03, 1.6, true); });
+    // The bells underneath, speeding up into the plateau.
+    var bells = Math.round(5 + 9 * p), x = 0;
+    for (var i = 0; i < bells; i++) {
+      var k = i / bells; x = rise * (1 - Math.pow(1 - k, 1.8)) * 0.95;
+      note([72, 76, 79, 84, 88, 91, 96][i % 7] + (i >= 7 ? 12 : 0) * (p > 0.6 ? 1 : 0), t + x, BELL, 0.035, 0.35);
     }
+    // Landing on the plateau: a soft chord of bells; at 100% a boom and a burst.
+    [72, 76, 79, 84].forEach(function (m) { note(m + (p > 0.5 ? 12 : 0), t + rise, BELL, 0.05, 1.4, true); });
+    if (last) {
+      boom(t + rise);
+      [84, 86, 88, 91, 93, 96, 98, 100, 103, 108].forEach(function (m, j) { note(m, t + rise + 0.05 + j * 0.045, BELL, 0.045, 0.8, true); });
+    }
+    held = { bus: bus, oscs: oscs, until: t + rise + 9 };
+    oscs.forEach(function (o) { o.stop(held.until + 1.6); }); // a safety stop if powerDown never comes
+    bus.gain.setValueAtTime(1, held.until); bus.gain.linearRampToValueAtTime(0.0001, held.until + 1.5);
   });
-  return new Promise(function (r) { setTimeout(r, ctx ? (last ? 3200 : 1800) : 0); });
+  return new Promise(function (r) { setTimeout(r, rise * 1000 + 100); });
 }
+// Fades out the power-up's plateau (after its card's words, or when the card goes).
+export function powerDown(fade) {
+  if (!held || !ctx) return;
+  var h = held, t = ctx.currentTime, f = fade || 1.4;
+  held = null;
+  try {
+    h.bus.gain.cancelScheduledValues(t); h.bus.gain.setValueAtTime(h.bus.gain.value, t); h.bus.gain.linearRampToValueAtTime(0.0001, t + f);
+    h.oscs.forEach(function (o) { try { o.stop(t + f + 0.05); } catch (e) {} });
+  } catch (e) {}
+}
+
 // A soft sustained shimmer under a chord: two slightly detuned sines per note, swelling in and out.
 function pad(notes, t, dur) {
   notes.forEach(function (m) {

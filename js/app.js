@@ -1,6 +1,6 @@
 // Game state, play logic, rendering, and the settings sheet.
 import { confetti } from "./confetti.js";
-import { chime, sparkle, tuneIn, audioAwake, audioOut } from "./chime.js";
+import { chime, sparkle, tuneIn, powerDown, audioAwake, audioOut } from "./chime.js";
 import { ENTRANCES, geometry, playEntrance, nextEntrance } from "./entrances.js";
 import { listenStickers } from "./stickers.js";
 import { renderCard, shareCard } from "./sharecard.js";
@@ -1630,11 +1630,20 @@ function showAward(first) {
   // replaces what's being said.
   var kicker = awardFrom ? "Achievement" : a.secret ? "Secret achievement!" : "New achievement!";
   $("#awardKicker").textContent = kicker + (gradeLine(a) ? "\n" + gradeLine(a) : "");
+  powerDown(0.3); // a Tuning In card's sound, if one was playing
   if (!awardFrom) {
     if (!first) stopSpeech();
-    if (settings.chime) sayAfter(a.freq ? function () { return tuneIn(a.freq.n, a.freq.expect); } : sparkle);
-    say("p", kicker);
-    sayAchievement(a);
+    if (a.freq && settings.chime) {
+      // Tuning In: "New achievement!", then the power-up, then its words over the plateau it holds.
+      say("p", kicker);
+      sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
+      sayAchievement(a);
+      sayAfter(function () { powerDown(); });
+    } else {
+      if (settings.chime) sayAfter(sparkle);
+      say("p", kicker);
+      sayAchievement(a);
+    }
   }
   $("#awardHear").hidden = !hasSpeech;
   prepareShare(a);
@@ -1669,14 +1678,17 @@ function freqGraph(box, f) {
   icon.classList.toggle("rings", !!f && f.n / f.expect >= 0.6);
   if (!f) return;
   var p = f.n / f.expect, graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
-  box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 1 ? " max" : "");
+  box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 0.6 ? " l-hue" : "") + (p >= 1 ? " max" : "");
+  box.style.setProperty("--pd", (1.9 - 1.2 * p).toFixed(2) + "s"); // pulses: faster,
+  box.style.setProperty("--pg", (0.15 + 0.55 * p).toFixed(2));     // and stronger, further along
+  box.style.setProperty("--hd", (7 - 4 * p).toFixed(1) + "s");
   graph.innerHTML = "";
   for (var i = 1; i <= f.expect; i++) {
     var b = document.createElement("span");
     b.style.setProperty("--h", i <= f.n ? Math.round(32 + 68 * i / f.expect) : 12);
     b.style.setProperty("--d", (0.05 * i).toFixed(2) + "s");
     b.style.setProperty("--c", "var(--spec-" + Math.max(1, Math.min(10, Math.ceil(i / f.expect * 10))) + ")");
-    b.className = i > f.n ? "off" : i === f.n ? "new" : "";
+    b.className = i > f.n ? "off" : i === f.n ? "lit new" : "lit";
     graph.appendChild(b);
   }
   if (p >= 0.3) { // the wave: more cycles and taller as the percent grows
@@ -1715,6 +1727,7 @@ function sayAchievement(a) {
 }
 function closeAwards() {
   if (!awardFrom) stopSpeech();
+  powerDown(0.4);
   $("#award").hidden = true;
   shareFor = shareBlob = null;
   (awardFrom || $("#nextBtn")).focus();
