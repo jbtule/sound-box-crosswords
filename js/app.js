@@ -273,8 +273,10 @@ if (settings.custom === undefined) {
 // setting this back to true brings the pack and its Settings section back as they were.
 var CUSTOM_ALLOWED = false;
 // Packs to offer: every pack, and Custom when it's on; hard mode packs (🥋) last.
+// The packs to show: Custom only when on, and a pack with a start date only from that day on.
 function packIds() {
-  var ids = Object.keys(PACKS).filter(function (id) { return id !== "mine" || (CUSTOM_ALLOWED && settings.custom); });
+  var today = dayKey(Date.now());
+  var ids = Object.keys(PACKS).filter(function (id) { return (id !== "mine" || (CUSTOM_ALLOWED && settings.custom)) && !(PACKS[id].start && today < PACKS[id].start); });
   return ids.filter(function (id) { return !PACKS[id].hard; }).concat(ids.filter(function (id) { return PACKS[id].hard; }));
 }
 if (!PACKS[packId] || packIds().indexOf(packId) < 0) packId = packIds()[0];

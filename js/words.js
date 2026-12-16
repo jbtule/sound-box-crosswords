@@ -15,7 +15,7 @@ const MINE = { name: "Custom", note: "Your own word list. Change it in Settings.
 // pack's chip shows its short `chip` label ("4"), the row's heading the rest.
 export function readPacks(text) {
   var data = parse(text), packs = {};
-  (data.pack || []).forEach(function (p) { packs[p.id] = { name: p.name, note: p.note, list: p.words, school: p.school === true, hard: p.hard === true, test: typeof p.test === "string" ? p.test : null, group: typeof p.group === "string" ? p.group : null, chip: typeof p.chip === "string" ? p.chip : null }; });
+  (data.pack || []).forEach(function (p) { packs[p.id] = { name: p.name, note: p.note, list: p.words, school: p.school === true, hard: p.hard === true, test: typeof p.test === "string" ? p.test : null, start: typeof p.start === "string" ? p.start : null, group: typeof p.group === "string" ? p.group : null, chip: typeof p.chip === "string" ? p.chip : null }; });
   packs.mine = MINE;
   var groups = (data.group || []).map(function (g) { return { id: g.id, name: g.name, theme: typeof g.theme === "string" ? g.theme : null, expect: typeof g.expect === "number" ? g.expect : null }; });
   return { packs: packs, starter: data.custom ? data.custom.words.trim() : "", groups: groups };

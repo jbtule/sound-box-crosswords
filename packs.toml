@@ -53,6 +53,7 @@
 #               pack's `chip` label. A group's packs with a past test date fold behind an "Earlier"
 #               chip. Packs without a group follow under "Practice". Picking one says its name,
 #               then the group's name, unless the name already says it.
+#   start = "2026-12-17"   optional: the pack stays hidden until that day (a unit sent home ahead).
 #   hard = true   optional: a hard mode pack, a real stretch for the grade. Its button gets 🥋
 #               and sits last; it opens once any other pack is finished (Champion), and
 #               finishing a puzzle in it earns Hard Mode. Name it for its theme, never "Hard mode".
@@ -168,6 +169,47 @@ al-ways (all-ways) "I always brush my teeth before bed." ~"Always. Be. Spelling.
 
 # The class's high-frequency words by unit (the green ones on its benchmark sheet: spelling
 # expected; white ones are for reading only, so left out). Newest unit first.
+[[pack]]
+id = "g3-2026-hf5"
+name = "Unit 5 high-frequency"
+group = "hf"
+chip = "5"
+note = "3rd grade 2026 high-frequency list. Hear it in a sentence."
+school = true
+start = "2026-12-17"
+words = """
+there "Put your bag over there."
+where "Where is my backpack?"
+peo-ple (pee-pull) "Lots of people ride the bus."
+up-on (uh-pon) "Once upon a time, a fox lived in a den."
+un-der (un-durr) "My cat hides under the bed."
+a-gain (uh-genn) "Can we play that game again?" ~"Again! Again!"
+are "We are friends."
+# differs: the 3rd grade sentence uses "to", another word in this pack
+been "I have been sick all week."
+brown "My dog has brown fur."
+black "A crow is black."
+who "Who wants pizza?"
+man-y (menn-nee) "How many cookies can I have?"
+ate "I ate a big lunch."
+eight "A spider has eight legs."
+do "What do you want?"
+to "I go to school." ~"To the word castle!"
+long "A snake is long."
+look "Look at the moon!" ~"Look! Another spelling word!"
+why "Why is the sky blue?"
+with "Come play with me."
+laugh "Funny jokes make me laugh."
+# differs: the 2nd grade sentence uses "to", another word in this pack
+draw "I can draw a horse." ~"Spell first, draw later!"
+eat "We eat dinner at six."
+first "I was first in line."
+hurt "I hurt my knee when I fell."
+lit-tle (lit-tul) "A mouse is little."
+go-ing (goh-ing) "I am going home."
+three "I have three cats."
+"""
+
 [[pack]]
 id = "g3-2026-hf4"
 name = "Unit 4 high-frequency"
