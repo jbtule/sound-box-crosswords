@@ -1596,7 +1596,7 @@ function toast(text, icon, word, avoid) {
 // earned one is reopened from the 🏆 sheet: no celebration, and focus goes back there.
 var awardQueue = [], awardIndex = 0, awardSeen = 0, awardFrom = null;
 function showAwards(list, from) {
-  // Several steps of one track earned at once (Radio Rookie's 5 and 10 words): only the latest shows.
+  // Several steps of one track earned at once (Radio Rookie's 10% and 20%, Tuning In's units 2 and 3): only the latest shows.
   if (!from) list = list.filter(function (a, i) { return !a.track || !list.slice(i + 1).some(function (b) { return b.track === a.track; }); });
   awardQueue = list; awardIndex = 0; awardSeen = from ? Infinity : -1; awardFrom = from || null;
   // The edition's name when there's more than one, since Seed or Liftoff exist in each.
