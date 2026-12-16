@@ -54,11 +54,11 @@ export function tuneItem(t, n) {
 
 // Radio Rookie: the lighter track, for a group with theme = "signal" (Kindergarten's high-frequency
 // words), so it never shows 3rd grade's Tuning In or its payoff. With fewer than 5 lists expected
-// (`expect`) it counts words done (state.tune's `words`, `wordsDone`) at 20%, 40%, 60%, 80% and all
-// of them (SIGNAL_PCT), so the steps stay the same as words are added; otherwise lists cleared. Each step is Radio Rookie, the last Loud and Clear. Its card: still bars (`freq.lite`) and a
+// (`expect`) it counts words done (state.tune's `words`, `wordsDone`) every 10%, up to all of them
+// (SIGNAL_PCT), so the steps stay the same as words are added; otherwise lists cleared. Each step is Radio Rookie, the last Loud and Clear. Its card: still bars (`freq.lite`) and a
 // theremin finding its note (chime.js theremin), no percent.
 var SIGNAL = { icon: "📻", title: "Radio Rookie", last: { icon: "🎧", title: "Loud and Clear" } };
-var SIGNAL_PCT = [20, 40, 60, 80, 100];
+var SIGNAL_PCT = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]; // several crossed in one puzzle: only the latest card shows
 // Each step: [what's shown and said (a percent, or a list count), how many words or lists it takes].
 function signalGoals(t) {
   if (t.expect >= 5) { for (var g = [], n = 1; n <= t.expect; n++) g.push([n, n]); return g; }

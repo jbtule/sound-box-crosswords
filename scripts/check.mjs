@@ -186,7 +186,7 @@ if (!editions.length) errors.push("editions.toml: needs at least one [[edition]]
   const big = { packs, tune: [{ id: "hf", name: "High-frequency", expect: 10, cleared: 10 }, { id: "khf", theme: "signal", name: "High-frequency", expect: 2, words: 35, wordsDone: 35, cleared: 2 }], hard: 1e6, clean: 1e6, comeback: 1e6, days: Array.from({ length: 1000 }, (_, i) => "d" + i), edition: "3rd grade", secret: all };
   const { spokenParts } = await import("../js/achievements.js");
   const shown = catalog(big);
-  for (const id of ["grand:champion", "grand:legend", "freq:hf:1", "freq:hf:10", "signal:khf:20", "signal:khf:80", "signal:khf:all", "secret:listener", "hard:mode", "pack:h", "loading:p0", "practice:u"]) if (!shown.some((a) => a.id === id)) errors.push(`scripts/check.mjs: catalog() no longer lists ${id}; update this check`);
+  for (const id of ["grand:champion", "grand:legend", "freq:hf:1", "freq:hf:10", "signal:khf:10", "signal:khf:90", "signal:khf:all", "secret:listener", "hard:mode", "pack:h", "loading:p0", "practice:u"]) if (!shown.some((a) => a.id === id)) errors.push(`scripts/check.mjs: catalog() no longer lists ${id}; update this check`);
   for (const a of shown) {
     for (const t of spokenParts(a)) if (!lines.has(t)) errors.push(`js/achievements.js: spokenLines() is missing "${t}"`);
   }
