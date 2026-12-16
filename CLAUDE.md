@@ -251,7 +251,7 @@ When a request is ambiguous, prefer the option that better serves goals 1–4.
   listen check cover every edition. Never change an edition's `id` once in use.
 - `packs.toml`: the word packs, in display order (the 3rd grade edition; other editions'
   files use the same format). Each `[[pack]]` has `id` (saved progress
-  is keyed by it; don't rename), `name`, `note` (shown under the chips), `words`, and optionally `school = true` (the school's own list, not
+  is keyed by it; don't rename), `name`, `note` (shown under the chips), `words`, and optionally `start = "YYYY-MM-DD"` (hidden until that day, `packIds`: a unit sent home ahead), `school = true` (the school's own list, not
   one of the app's phonics packs: its chip shows 🏫; `renderPacks`; picking it says its name, then
   "School list.", and a hard pack's "Hard mode.": `PACK_KINDS` in `words.js`) or `hard = true` (a hard mode
   pack, any number per edition: its chip shows 🥋 and sits last, locked (dashed, 🔒, a toast on
