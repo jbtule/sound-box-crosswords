@@ -40,7 +40,7 @@ const voiceOf = (kind) => VOICE_FOR[kind] ?? VOICE;
 export const PHRASES = ["You solved it!", "Way to go!", ...Object.values(PACK_KINDS)];
 // Clips that sound wrong at their kind's speed, picked by ear. At 0.9 the cut "shore"
 // sounds like "sure"; the cow's and sheep's quips at 0.85 draw out their "Mooo" and "Baaa".
-const SPEED_FOR = { "w:shore": 0.8, "q:Mooo-velous!": 0.85, "q:Baaa-rilliant!": 0.85, "p:New achievement!": 1.0, "p:Secret achievement!": 1.0, "p:Achievement!": 1.0 };
+const SPEED_FOR = { "w:shore": 0.8, "w:if": 0.6, "w:of": 0.6, "q:Mooo-velous!": 0.85, "q:Baaa-rilliant!": 0.85, "p:New achievement!": 1.0, "p:Secret achievement!": 1.0, "p:Achievement!": 1.0 };
 const ENCODING = "mp3-64k-mono-trim-v1"; // bump to regenerate every clip
 // How generate.py renders each kind: "cut" says the word inside a phrase and cuts it out
 // (single words and syllables mispronounce alone); "text" says the text as is; "lift" says it
