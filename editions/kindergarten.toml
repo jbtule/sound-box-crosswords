@@ -6,7 +6,7 @@
 # Run `npm run check` after editing.
 
 # The high-frequency lists: a row of their own (packs.toml explains groups), and Radio Rookie,
-# the lighter frequency track (fewer than 5 lists, so it counts words: a step every 5).
+# the lighter frequency track (fewer than 5 lists, so it counts words: 20%, 40%, 60%, 80%, all).
 [[group]]
 id = "hf"
 name = "High-frequency"

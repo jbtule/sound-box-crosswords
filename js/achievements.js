@@ -54,22 +54,23 @@ export function tuneItem(t, n) {
 
 // Radio Rookie: the lighter track, for a group with theme = "signal" (Kindergarten's high-frequency
 // words), so it never shows 3rd grade's Tuning In or its payoff. With fewer than 5 lists expected
-// (`expect`) it counts words, a step every 5 (state.tune's `words`, `wordsDone`); otherwise lists
-// cleared. Each step is Radio Rookie, the last Loud and Clear. Its card: still bars (`freq.lite`) and a
+// (`expect`) it counts words done (state.tune's `words`, `wordsDone`) at 20%, 40%, 60%, 80% and all
+// of them (SIGNAL_PCT), so the steps stay the same as words are added; otherwise lists cleared. Each step is Radio Rookie, the last Loud and Clear. Its card: still bars (`freq.lite`) and a
 // theremin finding its note (chime.js theremin), no percent.
 var SIGNAL = { icon: "📻", title: "Radio Rookie", last: { icon: "🎧", title: "Loud and Clear" } };
+var SIGNAL_PCT = [20, 40, 60, 80, 100];
+// Each step: [what's shown and said (a percent, or a list count), how many words or lists it takes].
 function signalGoals(t) {
-  if (t.expect >= 5) { for (var g = [], n = 1; n <= t.expect; n++) g.push(n); return g; }
-  for (var w = [], k = 5; k < t.words; k += 5) w.push(k);
-  return w.concat(t.words > 0 ? [t.words] : []);
+  if (t.expect >= 5) { for (var g = [], n = 1; n <= t.expect; n++) g.push([n, n]); return g; }
+  return t.words > 0 ? SIGNAL_PCT.map(function (p) { return [p, Math.ceil(t.words * p / 100)]; }) : [];
 }
 export function signalItem(t, i) {
-  var goals = signalGoals(t), goal = goals[i], last = i === goals.length - 1, byWords = t.expect < 5;
-  var nm = t.name.toLowerCase(), unit = byWords ? "words" : "lists";
-  return { id: "signal:" + t.id + ":" + (last ? "all" : goal), icon: last ? SIGNAL.last.icon : SIGNAL.icon, title: last ? SIGNAL.last.title : SIGNAL.title,
-    detail: last ? "Every " + nm + " " + unit.slice(0, -1) : goal + " of " + goals[goals.length - 1] + " " + nm + " " + unit,
-    goal: goal, have: byWords ? t.wordsDone : t.cleared, freq: { n: i + 1, expect: goals.length, lite: true }, track: "signal:" + t.id,
-    spoken: last ? [SIGNAL.last.title + "!", "Every " + unit.slice(0, -1) + ", loud and clear"] : [SIGNAL.title + "!", goal + " " + nm + " " + unit] };
+  var goals = signalGoals(t), mark = goals[i][0], last = i === goals.length - 1, byWords = t.expect < 5, nm = t.name.toLowerCase();
+  return { id: "signal:" + t.id + ":" + (last ? "all" : mark), icon: last ? SIGNAL.last.icon : SIGNAL.icon, title: last ? SIGNAL.last.title : SIGNAL.title,
+    detail: last ? "Every " + nm + (byWords ? " word" : " list") : byWords ? mark + "% of the " + nm + " words" : mark + " of " + t.expect + " " + nm + " lists",
+    goal: goals[i][1], have: byWords ? t.wordsDone : t.cleared, freq: { n: i + 1, expect: goals.length, lite: true }, track: "signal:" + t.id,
+    spoken: last ? [SIGNAL.last.title + "!", "Every " + (byWords ? "word" : "list") + ", loud and clear"]
+      : [SIGNAL.title + "!", byWords ? mark + " percent of the words" : mark + " " + nm + " lists"] };
 }
 
 // Secret achievements: shown as ??? in the 🏆 sheet until earned, and their card says
