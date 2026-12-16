@@ -1,6 +1,6 @@
 // Game state, play logic, rendering, and the settings sheet.
 import { confetti } from "./confetti.js";
-import { chime, sparkle, tuneIn, powerDown, audioAwake, audioOut } from "./chime.js";
+import { chime, sparkle, tuneIn, tuneRise, powerDown, audioAwake, audioOut } from "./chime.js";
 import { ENTRANCES, geometry, playEntrance, nextEntrance } from "./entrances.js";
 import { listenStickers } from "./stickers.js";
 import { renderCard, shareCard } from "./sharecard.js";
@@ -1638,7 +1638,7 @@ function showAward(first) {
     if (a.freq && settings.chime) {
       // Tuning In: "New achievement!", then the power-up, then its words over the plateau it holds.
       say("p", kicker);
-      sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
+      sayAfter(function () { freqGo(); return tuneIn(a.freq.n, a.freq.expect); }); // the picture moves with it
       sayAchievement(a);
       sayAfter(function () { powerDown(); });
     } else {
@@ -1650,7 +1650,8 @@ function showAward(first) {
   $("#awardHear").hidden = !hasSpeech;
   prepareShare(a);
   $("#awardIcon").textContent = a.icon;
-  freqGraph($("#awardFreq"), a.freq);
+  // Tuning In's picture waits for its power-up (after "New achievement!") when there is one.
+  freqGraph($("#awardFreq"), a.freq, !awardFrom && settings.chime);
   $("#awardTitle").textContent = a.title;
   $("#awardDetail").textContent = a.detail;
   // A pack finished while there are still colors to unlock: say where to find them.
@@ -1671,16 +1672,21 @@ function showAward(first) {
 // Tuning In's picture (styles.css .freq), in layers that build up with the percent: spectrum bars
 // (a color per unit, lit up to this step) and the percent counting up from the last step's; from
 // 30% a flowing wave over the bars, from 60% rings from the radio, at 100% all of it and more.
-var pctTimer = 0;
-function freqGraph(box, f) {
+// It moves with the power-up sound: the bars rise and the percent counts over its climb
+// (tuneRise), the pulses start on its plateau. With `wait`, it holds still until freqGo() (called
+// as the sound starts); otherwise it goes at once.
+var pctTimer = 0, freqTimer = 0, freqLate = 0, freqGo = function () {};
+function freqGraph(box, f, wait) {
   var card = $("#award .award-card"), icon = $("#awardIcon");
-  cancelAnimationFrame(pctTimer);
+  cancelAnimationFrame(pctTimer); clearTimeout(freqTimer); clearTimeout(freqLate);
+  freqGo = function () {};
   box.hidden = !f;
   card.classList.toggle("freq-max", !!f && f.n >= f.expect);
-  icon.classList.toggle("rings", !!f && f.n / f.expect >= 0.6);
+  icon.classList.remove("rings");
   if (!f) return;
-  var p = f.n / f.expect, graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
+  var p = f.n / f.expect, rise = tuneRise(f.n, f.expect), graph = box.querySelector(".freq-graph"), pct = box.querySelector(".freq-pct");
   box.className = "freq" + (p >= 0.3 ? " l-wave" : "") + (p >= 0.6 ? " l-hue" : "") + (p >= 1 ? " max" : "");
+  box.style.setProperty("--rise", rise.toFixed(2) + "s");
   box.style.setProperty("--pd", (1.9 - 1.2 * p).toFixed(2) + "s"); // pulses: faster,
   box.style.setProperty("--pg", (0.15 + 0.55 * p).toFixed(2));     // and stronger, further along
   box.style.setProperty("--hd", (7 - 4 * p).toFixed(1) + "s");
@@ -1688,7 +1694,7 @@ function freqGraph(box, f) {
   for (var i = 1; i <= f.expect; i++) {
     var b = document.createElement("span");
     b.style.setProperty("--h", i <= f.n ? Math.round(32 + 68 * i / f.expect) : 12);
-    b.style.setProperty("--d", (0.05 * i).toFixed(2) + "s");
+    b.style.setProperty("--d", ((i - 1) / f.expect * rise * 0.45).toFixed(2) + "s"); // left to right over the climb
     b.style.setProperty("--c", "var(--spec-" + Math.max(1, Math.min(10, Math.ceil(i / f.expect * 10))) + ")");
     b.className = i > f.n ? "off" : i === f.n ? "lit new" : "lit";
     graph.appendChild(b);
@@ -1698,14 +1704,23 @@ function freqGraph(box, f) {
     for (var x = 0; x <= 200; x += 4) svg += (x ? "L" : "M") + x + " " + (38 - amp * Math.sin(x / 200 * cyc * 2 * Math.PI)).toFixed(1);
     graph.insertAdjacentHTML("beforeend", svg + '"/></svg>');
   }
-  var to = Math.round(p * 100), from = Math.round((f.n - 1) / f.expect * 100), start = performance.now();
-  if (reducedMotion()) { pct.textContent = to + "%"; return; }
-  (function tick(now) {
-    var k = Math.min(1, Math.max(0, (now - start - 300) / 1100));
-    pct.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))) + "%";
-    if (k < 1) pctTimer = requestAnimationFrame(tick);
-  })(start);
-  if (p >= 1) setTimeout(function () { if (!$("#award").hidden) confetti(card); }, 1500); // the payoff: a second burst
+  var to = Math.round(p * 100), from = Math.round((f.n - 1) / f.expect * 100);
+  if (reducedMotion()) { pct.textContent = to + "%"; box.classList.add("go"); icon.classList.toggle("rings", p >= 0.6); return; }
+  pct.textContent = from + "%";
+  freqGo = function () {
+    freqGo = function () {}; clearTimeout(freqLate);
+    box.classList.remove("go"); void box.offsetWidth; box.classList.add("go");
+    icon.classList.toggle("rings", p >= 0.6);
+    var start = performance.now();
+    (function tick(now) {
+      var k = Math.min(1, Math.max(0, (now - start) / (rise * 1000)));
+      pct.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2))) + "%";
+      if (k < 1) pctTimer = requestAnimationFrame(tick);
+    })(start);
+    if (p >= 1) freqTimer = setTimeout(function () { if (!$("#award").hidden) confetti(card); }, rise * 1000); // the payoff, on landing
+  };
+  if (!wait) freqGo();
+  else freqLate = setTimeout(function () { freqGo(); }, 5000); // in case the words before it never finish
 }
 function nextAward() {
   if (awardIndex < awardQueue.length - 1) { awardIndex++; showAward(); } else closeAwards();
@@ -1723,7 +1738,8 @@ function hearAward() {
   powerDown(0.3);
   say("p", "Achievement!");
   // Tuning In plays its power-up here too, its words over the plateau.
-  if (a.freq && settings.chime) sayAfter(function () { return tuneIn(a.freq.n, a.freq.expect); });
+  if (a.freq) freqGraph($("#awardFreq"), a.freq, settings.chime); // the picture plays again, with the sound
+  if (a.freq && settings.chime) sayAfter(function () { freqGo(); return tuneIn(a.freq.n, a.freq.expect); });
   sayAchievement(a);
   if (a.freq && settings.chime) sayAfter(function () { powerDown(); });
 }

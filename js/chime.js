@@ -69,9 +69,11 @@ export function sparkle() {
 // landing with a boom and a burst of bells. Resolves when it reaches the plateau.
 var CHORD = [48, 55, 60, 64, 67, 72, 74, 76, 79, 84, 88];
 var held = null;
+// How long the climb to the plateau takes, in seconds (the card's bars rise over the same time).
+export function tuneRise(n, expect) { return 1.2 + 0.8 * Math.min(1, n / expect); }
 export function tuneIn(n, expect) {
   powerDown(0.15);
-  var p = Math.min(1, n / expect), last = p >= 1, rise = 1.2 + 0.8 * p;
+  var p = Math.min(1, n / expect), last = p >= 1, rise = tuneRise(n, expect);
   if (!ctx) return Promise.resolve();
   play(function (t) {
     var bus = ctx.createGain(), lp = ctx.createBiquadFilter(), trem = ctx.createOscillator(), tg = ctx.createGain(), oscs = [];
